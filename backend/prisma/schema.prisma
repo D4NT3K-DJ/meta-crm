@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  avatarUrl     String?
+  role          String    @default("AGENT")
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  ownedContacts     Contact[]       @relation("ContactOwner")
+  assignedContacts  Contact[]       @relation("ContactAssignee")
+  sentMessages      Message[]       @relation("MessageSender")
+  conversations     Conversation[]  @relation("ConversationParticipants")
+  activities        Activity[]      @relation("ActivityUser")
+  pipelines         Pipeline[]      @relation("PipelineOwner")
+
+  @@map("users")
+}
+
+model Contact {
+  id            String       @id @default(cuid())
+  firstName     String
+  lastName      String?
+  email         String?      @unique
+  phone         String?      @unique
+  whatsappId    String?      @unique
+  instagramId   String?      @unique
+  username      String?      @unique
+  avatarUrl     String?
+  company       String?
+  position      String?
+  source        String       @default("MANUAL")
+  status        String       @default("LEAD")
+  tags          Tag[]        @relation("ContactTags")
+  customFields  String?
+  notes         String?
+  ownerId       String?
+  assigneeId    String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  lastContactAt DateTime?
+
+  owner         User?        @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  assignee      User?        @relation("ContactAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  conversations Conversation[]
+  activities    Activity[]
+  pipelineEntries PipelineEntry[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([whatsappId])
+  @@index([instagramId])
+  @@index([username])
+  @@index([status])
+  @@index([ownerId])
+  @@map("contacts")
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  channel       String   @default("WHATSAPP")
+  externalId    String?  @unique
+  subject       String?
+  status        String   @default("OPEN")
+  priority      String   @default("NORMAL")
+  assigneeId    String?
+  contactId     String
+  lastMessageAt DateTime?
+  closedAt      DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  contact       Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  assignee      User?    @relation("ConversationParticipants", fields: [assigneeId], references: [id], onDelete: SetNull)
+  messages      Message[]
+  activities    Activity[]
+
+  @@index([contactId])
+  @@index([assigneeId])
+  @@index([status])
+  @@index([channel])
+  @@map("conversations")
+}
+
+model Message {
+  id              String   @id @default(cuid())
+  conversationId  String
+  senderId        String?
+  direction       String   @default("INBOUND")
+  type            String   @default("TEXT")
+  content         String
+  mediaUrl        String?
+  mediaMimeType   String?
+  externalId      String?  @unique
+  status          String   @default("SENT")
+  sentAt          DateTime?
+  deliveredAt     DateTime?
+  readAt          DateTime?
+  failedReason    String?
+  metadata        String?
+  createdAt       DateTime @default(now())
+
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender          User?        @relation("MessageSender", fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId])
+  @@index([externalId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+model Pipeline {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  isDefault   Boolean  @default(false)
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner       User     @relation("PipelineOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  stages      Stage[]
+  entries     PipelineEntry[]
+
+  @@map("pipelines")
+}
+
+model Stage {
+  id          Int      @id @default(autoincrement())
+  pipelineId  String
+  name        String
+  description String?
+  order       Int
+  color       String   @default("#3B82F6")
+  probability Int      @default(0)
+  isClosed    Boolean  @default(false)
+  isWon       Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  pipeline    Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  entries     PipelineEntry[]
+
+  @@unique([pipelineId, order])
+  @@map("stages")
+}
+
+model PipelineEntry {
+  id                    String   @id @default(cuid())
+  pipelineId            String
+  stageId               Int
+  contactId             String
+  value                 Float?
+  expectedCloseDate     DateTime?
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  movedAt               DateTime?
+
+  pipeline              Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  stage                 Stage    @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  contact               Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([pipelineId, contactId])
+  @@index([stageId])
+  @@index([contactId])
+  @@map("pipeline_entries")
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  color     String    @default("#6366F1")
+  createdAt DateTime  @default(now())
+
+  contacts  Contact[] @relation("ContactTags")
+
+  @@map("tags")
+}
+
+model Activity {
+  id              String   @id @default(cuid())
+  type            String
+  subject         String
+  description     String?
+  dueAt           DateTime?
+  completedAt     DateTime?
+  contactId       String?
+  conversationId  String?
+  userId          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  contact         Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  conversation    Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  user            User          @relation("ActivityUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([conversationId])
+  @@index([userId])
+  @@index([dueAt])
+  @@index([type])
+  @@map("activities")
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}

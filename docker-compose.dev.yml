@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for development
+  postgres:
+    image: postgres:16-alpine
+    container_name: meta-crm-db-dev
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: crm
+      POSTGRES_DB: meta_crm_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - crm-dev-network
+
+  # Backend with hot reload
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: meta-crm-backend-dev
+    environment:
+      NODE_ENV: development
+      PORT: 5001
+      CLIENT_URL: http://localhost:5173
+      DATABASE_URL: postgresql://crm:crm@postgres:5432/meta_crm_dev?schema=public
+      JWT_SECRET: dev-secret-change-in-production
+      JWT_EXPIRES_IN: 7d
+      BCRYPT_ROUNDS: 12
+      META_ACCESS_TOKEN: ${META_ACCESS_TOKEN:-}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_BUSINESS_ID: ${META_BUSINESS_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-}
+      WHATSAPP_WEBHOOK_SECRET: ${WHATSAPP_WEBHOOK_SECRET:-}
+      INSTAGRAM_BUSINESS_ACCOUNT_ID: ${INSTAGRAM_BUSINESS_ACCOUNT_ID:-}
+      INSTAGRAM_WEBHOOK_VERIFY_TOKEN: ${INSTAGRAM_WEBHOOK_VERIFY_TOKEN:-}
+      WHATSAPP_MOCK: "true"
+      INSTAGRAM_MOCK: "true"
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./backend:/app/backend
+      - /app/backend/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - crm-dev-network
+    command: sh -c "npx prisma migrate deploy && npm run dev"
+
+  # Frontend with Vite dev server
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend.dev
+    container_name: meta-crm-frontend-dev
+    environment:
+      VITE_API_URL: http://localhost:5001
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app/frontend
+      - /app/frontend/node_modules
+    depends_on:
+      - backend
+    networks:
+      - crm-dev-network
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  crm-dev-network:
+    driver: bridge
