@@ -34,7 +34,7 @@ RUN cd backend && npm install --omit=dev --no-audit --no-fund
 
 # Copiar esquema/migraciones de Prisma y generar cliente nativo para Alpine
 COPY backend/prisma ./backend/prisma
-RUN cd backend && npx prisma generate --schema=./prisma/schema.prisma
+RUN cd backend && npx prisma@5.22.0 generate --schema=./prisma/schema.prisma
 
 # Copiar código fuente del backend y build compilado del frontend PWA
 COPY backend/src ./backend/src
@@ -54,4 +54,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD sh -c 'wget --no-verbose --tries=1 --spider "http://127.0.0.1:${PORT:-3000}/health" || exit 1'
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=./backend/prisma/schema.prisma && node ./backend/src/server.js"]
+CMD ["sh", "-c", "npx prisma@5.22.0 db push --schema=./backend/prisma/schema.prisma --accept-data-loss && node ./backend/src/server.js"]

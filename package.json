@@ -9,8 +9,8 @@
   ],
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "build": "npm install --prefix backend && npx prisma generate --schema=./backend/prisma/schema.prisma && npm install --prefix frontend && npm run build --prefix frontend",
-    "start": "npx prisma migrate deploy --schema=./backend/prisma/schema.prisma && node ./backend/src/server.js",
+    "build": "npm install --prefix backend && npx prisma@5.22.0 generate --schema=./backend/prisma/schema.prisma && npm install --prefix frontend && npm run build --prefix frontend",
+    "start": "npx prisma@5.22.0 db push --schema=./backend/prisma/schema.prisma --accept-data-loss && node ./backend/src/server.js",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend"
   },

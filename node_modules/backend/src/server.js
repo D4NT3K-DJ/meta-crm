@@ -187,8 +187,8 @@ async function autoSyncDatabase() {
     return;
   }
   try {
-    console.log('[database] Sincronizando esquema de base de datos en Railway / Docker...');
-    const { stdout } = await execAsync('npx prisma migrate deploy || npx prisma db push --accept-data-loss', {
+    console.log('[database] Sincronizando esquema de base de datos en Render / Railway / Docker...');
+    const { stdout } = await execAsync('npx prisma@5.22.0 db push --schema=./prisma/schema.prisma --accept-data-loss', {
       cwd: path.join(__dirname, '..'),
     });
     console.log('[database] Estado de migración:', stdout.trim().split('\n')[0]);
