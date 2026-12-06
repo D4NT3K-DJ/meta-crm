@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="crmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="crmAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#crmBg)" />
+  <rect x="72" y="72" width="368" height="368" rx="84" fill="url(#crmAccent)" />
+  <!-- Stylized omnichannel chat bubble + analytics pulse -->
+  <path d="M162 184c0-24 20-44 44-44h100c24 0 44 20 44 44v76c0 24-20 44-44 44h-54l-46 42c-6 5-16 1-16-7v-35h-0c-16-4-28-19-28-36v-84z" fill="#ffffff" />
+  <circle cx="216" cy="222" r="14" fill="#0284c7" />
+  <circle cx="256" cy="222" r="14" fill="#0284c7" />
+  <circle cx="296" cy="222" r="14" fill="#0284c7" />
+</svg>

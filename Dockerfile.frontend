@@ -1,0 +1,39 @@
+# ---- BUILD STAGE ----
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY frontend/package*.json ./frontend/
+RUN cd frontend && npm ci
+
+COPY frontend/ ./frontend/
+
+# Vite build-time variable (baked into the static bundle at build time).
+# Override at build with: --build-arg VITE_API_BASE_URL=https://your-backend/api
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
+RUN cd frontend && npm run build
+
+# ---- PRODUCTION STAGE ----
+# Static-file server; no node_modules or source needed at runtime.
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+
+RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001 && \
+    npm install -g serve@14
+
+COPY --from=builder /app/frontend/dist ./dist
+
+USER nodejs
+
+# Railway injects $PORT at runtime; default to 5173 for local/dev use.
+ENV PORT=5173
+EXPOSE 5173
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT}/ || exit 1
+
+# `-s` enables SPA fallback (unknown routes resolve to index.html).
+CMD ["sh", "-c", "serve -s dist -l ${PORT}"]

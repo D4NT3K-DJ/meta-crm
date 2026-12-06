@@ -1,0 +1,364 @@
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
+
+const STATUS_COLORS = {
+  OPEN: 'bg-green-900/30 text-green-400',
+  PENDING: 'bg-yellow-900/30 text-yellow-400',
+  RESOLVED: 'bg-blue-900/30 text-blue-400',
+  CLOSED: 'bg-slate-700 text-slate-400',
+  SPAM: 'bg-red-900/30 text-red-400',
+};
+
+const CHANNEL_ICONS = {
+  WHATSAPP: '💬',
+  INSTAGRAM: '📸',
+  FACEBOOK: '👥',
+  EMAIL: '✉️',
+  PHONE: '📞',
+  CHAT: '💭',
+};
+
+const PRIORITY_COLORS = {
+  LOW: 'bg-gray-900/30 text-gray-400',
+  NORMAL: 'bg-slate-700 text-slate-300',
+  HIGH: 'bg-orange-900/30 text-orange-400',
+  URGENT: 'bg-red-900/30 text-red-400',
+};
+
+export function ConversationDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [conversation, setConversation] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [inboxList, setInboxList] = useState([]);
+  const [showMobileInbox, setShowMobileInbox] = useState(false);
+  const [newMessage, setNewMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const messagesEndRef = useRef(null);
+
+  const loadInbox = useCallback(async () => {
+    try {
+      const res = await api.getConversations({ limit: 25, page: 1 });
+      setInboxList(res?.data || []);
+    } catch (e) {
+      console.warn('No se pudo cargar la lista lateral del Inbox:', e.message);
+    }
+  }, []);
+
+  const loadConversation = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
+    try {
+      const conv = await api.getConversation(id);
+      setConversation(conv);
+      setMessages(conv.messages || []);
+    } catch (e) {
+      console.error(e);
+      if (showSpinner) navigate('/conversations');
+    } finally {
+      if (showSpinner) setLoading(false);
+    }
+  }, [id, navigate]);
+
+  // Initial load with full spinner + sidebar inbox list
+  useEffect(() => {
+    setShowMobileInbox(false);
+    loadConversation(true);
+    loadInbox();
+  }, [loadConversation, loadInbox]);
+
+  // Real-time polling for incoming WhatsApp/Instagram webhook messages (every 4 seconds)
+  useEffect(() => {
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible' && !sending) {
+        loadConversation(false);
+        loadInbox();
+      }
+    }, 4000);
+
+    return () => clearInterval(pollInterval);
+  }, [loadConversation, loadInbox, sending]);
+
+  const scrollToBottom = (behavior = 'smooth') => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+  };
+
+  useEffect(() => {
+    if (!showMobileInbox) {
+      scrollToBottom(loading ? 'auto' : 'smooth');
+    }
+  }, [messages.length, loading, showMobileInbox]);
+
+  const handleSend = async (e) => {
+    e.preventDefault();
+    if (!newMessage.trim() || sending) return;
+
+    const text = newMessage.trim();
+    const tempId = `temp_${Date.now()}`;
+
+    // Optimistic UI update: render message immediately in chat feed
+    const optimisticMessage = {
+      id: tempId,
+      direction: 'OUTBOUND',
+      type: 'TEXT',
+      content: text,
+      status: 'QUEUED',
+      createdAt: new Date().toISOString(),
+      sentAt: new Date().toISOString(),
+    };
+
+    setMessages((prev) => [...prev, optimisticMessage]);
+    setNewMessage('');
+    setSending(true);
+
+    try {
+      const channel = conversation?.channel;
+      if (channel === 'WHATSAPP') {
+        await api.sendMessage({
+          to: conversation.contact?.whatsappId?.replace('+', ''),
+          text,
+          contactId: conversation.contactId,
+          conversationId: conversation.id,
+        });
+      } else if (channel === 'INSTAGRAM') {
+        await api.sendInstagramMessage({
+          to: conversation.contact?.instagramId,
+          text,
+          contactId: conversation.contactId,
+          conversationId: conversation.id,
+        });
+      }
+
+      await loadConversation(false);
+    } catch (e) {
+      alert(e.message || 'Error al enviar mensaje');
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setNewMessage(text);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleClose = async () => {
+    if (!confirm('¿Cerrar esta conversación?')) return;
+    try {
+      await api.closeConversation(id);
+      loadConversation(false);
+      loadInbox();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  const handleSelectConversation = (convId) => {
+    setShowMobileInbox(false);
+    if (convId !== id) {
+      navigate(`/conversations/${convId}`);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-sky-500 border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  if (!conversation) return null;
+
+  return (
+    <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100vh-8.5rem)] min-h-[460px] bg-slate-800 sm:border sm:border-slate-700 sm:rounded-2xl overflow-hidden">
+      {/* Panel Izquierdo: Lista de Chats (Siempre visible en lg+, alternable en móviles) */}
+      <aside
+        className={`${
+          showMobileInbox ? 'flex w-full' : 'hidden'
+        } lg:flex lg:w-80 flex-col border-r border-slate-700/80 bg-slate-900/70 shrink-0`}
+      >
+        <div className="px-4 py-3 border-b border-slate-700/80 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-extrabold text-white">Chats Recientes</h3>
+            <p className="text-[11px] text-slate-400">{inboxList.length} conversaciones</p>
+          </div>
+          {showMobileInbox && (
+            <button
+              type="button"
+              onClick={() => setShowMobileInbox(false)}
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold"
+            >
+              Volver al chat ›
+            </button>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70 overscroll-contain">
+          {inboxList.map((item) => {
+            const isActive = item.id === id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectConversation(item.id)}
+                className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors min-h-[64px] ${
+                  isActive
+                    ? 'bg-sky-600/20 border-l-4 border-sky-500'
+                    : 'hover:bg-slate-800/70 active:bg-slate-800'
+                }`}
+              >
+                <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-white text-sm font-bold shrink-0 overflow-hidden">
+                  {item.contact?.avatarUrl ? (
+                    <img src={item.contact.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
+                  ) : (
+                    item.contact?.firstName?.charAt(0).toUpperCase() || '?'
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-white truncate">
+                      {item.contact?.firstName} {item.contact?.lastName || ''}
+                    </p>
+                    <span className="text-[10px] text-slate-400 shrink-0">
+                      {CHANNEL_ICONS[item.channel] || '💬'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {item.messages?.[0]?.content || 'Sin mensajes'}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* Panel Derecho: Conversación Activa */}
+      <div className={`${showMobileInbox ? 'hidden lg:flex' : 'flex'} flex-1 flex-col min-w-0 bg-slate-800`}>
+        {/* Header del Chat */}
+        <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 border-b border-slate-700 bg-slate-900/60">
+          {/* Botón rápido para volver o alternar lista de chats en teléfonos */}
+          <button
+            type="button"
+            onClick={() => setShowMobileInbox(true)}
+            aria-label="Ver lista de chats"
+            className="lg:hidden px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1 shrink-0 min-h-[40px]"
+          >
+            <span>←</span>
+            <span>Chats</span>
+          </button>
+
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 text-sm sm:text-base font-bold shrink-0 overflow-hidden">
+            {conversation.contact?.avatarUrl ? (
+              <img src={conversation.contact.avatarUrl} alt="" className="w-full h-full object-cover" />
+            ) : (
+              conversation.contact?.firstName?.charAt(0).toUpperCase()
+            )}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-white truncate">
+                {conversation.contact?.firstName} {conversation.contact?.lastName || ''}
+              </h2>
+              <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${STATUS_COLORS[conversation.status] || ''}`}>
+                {conversation.status}
+              </span>
+              <span className={`hidden sm:inline-block px-2 py-0.5 text-[10px] rounded-full shrink-0 ${PRIORITY_COLORS[conversation.priority] || ''}`}>
+                {conversation.priority}
+              </span>
+              <span className="text-base sm:text-lg shrink-0">{CHANNEL_ICONS[conversation.channel] || '💬'}</span>
+            </div>
+            <p className="text-[11px] text-slate-400 truncate">
+              {conversation.contact?.phone || conversation.contact?.email || 'Sin contacto'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {conversation.status !== 'CLOSED' && (
+              <button
+                onClick={handleClose}
+                className="px-2.5 sm:px-3 py-1.5 text-xs font-bold bg-red-900/30 text-red-400 hover:bg-red-900/50 border border-red-700/70 rounded-xl transition-colors min-h-[36px]"
+              >
+                Cerrar
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Feed de Mensajes */}
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 overscroll-contain">
+          {messages.length === 0 ? (
+            <div className="flex items-center justify-center h-full text-slate-500 text-sm">
+              <p>No hay mensajes en esta conversación</p>
+            </div>
+          ) : (
+            messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex ${msg.direction === 'OUTBOUND' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={`max-w-[82%] sm:max-w-[70%] px-3.5 py-2 rounded-2xl shadow-sm ${
+                    msg.direction === 'OUTBOUND'
+                      ? 'bg-sky-600 text-white rounded-tr-none'
+                      : 'bg-slate-700 text-white rounded-tl-none'
+                  }`}
+                >
+                  <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                  <div className="flex items-center justify-end gap-1.5 mt-1 text-[10px] opacity-80">
+                    <span>
+                      {new Date(msg.sentAt || msg.createdAt).toLocaleTimeString('es-MX', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                    {msg.direction === 'OUTBOUND' && (
+                      <span
+                        className={
+                          msg.status === 'READ'
+                            ? 'text-emerald-300'
+                            : msg.status === 'DELIVERED'
+                            ? 'text-sky-200'
+                            : 'text-slate-300'
+                        }
+                      >
+                        {msg.status === 'READ' ? '✓✓' : msg.status === 'DELIVERED' ? '✓' : '🕒'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Caja de Entrada Táctil con Safe-Area */}
+        {conversation.status !== 'CLOSED' && (
+          <form
+            onSubmit={handleSend}
+            className="p-2.5 sm:p-4 border-t border-slate-700 bg-slate-900/70 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-4"
+          >
+            <div className="flex gap-2 items-center">
+              <input
+                type="text"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                placeholder="Escribe un mensaje..."
+                disabled={sending}
+                className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none min-h-[44px]"
+              />
+              <button
+                type="submit"
+                disabled={sending || !newMessage.trim()}
+                className="px-4 sm:px-6 py-2.5 bg-sky-600 hover:bg-sky-500 active:scale-95 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-all min-h-[44px] shrink-0"
+              >
+                {sending ? '...' : 'Enviar'}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

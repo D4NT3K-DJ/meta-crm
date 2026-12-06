@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="crmMaskAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed safe background for adaptive maskable icons -->
+  <rect width="512" height="512" fill="#0f172a" />
+  <!-- Safe zone: central 66% (approx 106..406) -->
+  <rect x="116" y="116" width="280" height="280" rx="68" fill="url(#crmMaskAccent)" />
+  <path d="M180 202c0-18 15-34 34-34h84c19 0 34 16 34 34v58c0 18-15 34-34 34h-44l-36 32c-5 4-13 1-13-6v-26c-14-3-25-15-25-30v-62z" fill="#ffffff" />
+  <circle cx="224" cy="231" r="11" fill="#0284c7" />
+  <circle cx="256" cy="231" r="11" fill="#0284c7" />
+  <circle cx="288" cy="231" r="11" fill="#0284c7" />
+</svg>

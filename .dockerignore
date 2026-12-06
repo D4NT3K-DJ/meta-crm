@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs (compiled cleanly inside Docker)
+dist/
+**/dist/
+build/
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log*
+logs/
+
+# Environment & secrets
+.env
+.env.*
+!.env*.example
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker files
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Local databases & test artifacts
+*.db
+*.sqlite
+coverage/
+.nyc_output/
+*.tgz
+.cache/
