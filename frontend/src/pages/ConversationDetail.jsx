@@ -41,7 +41,53 @@ export function ConversationDetail() {
   const [emailBody, setEmailBody] = useState('');
   const [sendingEmail, setSendingEmail] = useState(false);
   const [contactEmails, setContactEmails] = useState([]);
+  const [showTaskModal, setShowTaskModal] = useState(false);
+  const [savingTask, setSavingTask] = useState(false);
+  const [taskForm, setTaskForm] = useState({
+    title: '',
+    type: 'FOLLOW_UP',
+    priority: 'MEDIUM',
+    dueDate: '',
+    description: '',
+  });
   const messagesEndRef = useRef(null);
+
+  const openQuickTask = () => {
+    const defaultDate = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const localIso = `${defaultDate.getFullYear()}-${pad(defaultDate.getMonth() + 1)}-${pad(defaultDate.getDate())}T${pad(defaultDate.getHours())}:${pad(defaultDate.getMinutes())}`;
+    setTaskForm({
+      title: `Seguimiento — ${conversation?.contact?.firstName || conversation?.contact?.name || 'Cliente'}`,
+      type: 'FOLLOW_UP',
+      priority: 'MEDIUM',
+      dueDate: localIso,
+      description: '',
+    });
+    setShowTaskModal(true);
+  };
+
+  const handleCreateQuickTask = async (e) => {
+    e.preventDefault();
+    if (!taskForm.title.trim() || !taskForm.dueDate || savingTask) return;
+    setSavingTask(true);
+    try {
+      await api.createTask({
+        title: taskForm.title.trim(),
+        type: taskForm.type,
+        priority: taskForm.priority,
+        dueDate: new Date(taskForm.dueDate).toISOString(),
+        description: taskForm.description.trim() || null,
+        contactId: conversation?.contactId || null,
+        conversationId: conversation?.id || null,
+      });
+      setShowTaskModal(false);
+      alert('Seguimiento agendado en tu calendario.');
+    } catch (err) {
+      alert(err.message || 'Error al agendar seguimiento');
+    } finally {
+      setSavingTask(false);
+    }
+  };
 
   const openQuickEmail = async () => {
     setEmailSubject(`Seguimiento — ${conversation?.contact?.firstName || 'Cliente'}`);
@@ -310,6 +356,15 @@ export function ConversationDetail() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              onClick={openQuickTask}
+              className="px-2.5 py-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl transition-colors min-h-[36px]"
+              title="Agendar seguimiento o recordatorio"
+            >
+              <span className="sm:hidden">⏰</span>
+              <span className="hidden sm:inline">⏰ Agendar Seguimiento</span>
+            </button>
+            <button
+              type="button"
               onClick={openQuickEmail}
               className="px-2.5 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors min-h-[36px]"
               title="Enviar correo corporativo"
@@ -500,6 +555,114 @@ export function ConversationDetail() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Rápido para Agendar Seguimiento desde el Chat */}
+      {showTaskModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                ⏰ Agendar Seguimiento
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowTaskModal(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <form onSubmit={handleCreateQuickTask} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  Título de la tarea *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={taskForm.title}
+                  onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Tipo
+                  </label>
+                  <select
+                    value={taskForm.type}
+                    onChange={(e) => setTaskForm({ ...taskForm, type: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  >
+                    <option value="FOLLOW_UP">🔄 Seguimiento</option>
+                    <option value="CALL">📞 Llamada</option>
+                    <option value="MEETING">🤝 Reunión</option>
+                    <option value="WHATSAPP">💬 WhatsApp</option>
+                    <option value="EMAIL">✉️ Correo</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Prioridad
+                  </label>
+                  <select
+                    value={taskForm.priority}
+                    onChange={(e) => setTaskForm({ ...taskForm, priority: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  >
+                    <option value="LOW">Baja</option>
+                    <option value="MEDIUM">Media</option>
+                    <option value="HIGH">Alta</option>
+                    <option value="URGENT">Urgente</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  Fecha y Hora *
+                </label>
+                <input
+                  type="datetime-local"
+                  required
+                  value={taskForm.dueDate}
+                  onChange={(e) => setTaskForm({ ...taskForm, dueDate: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  Notas (opcional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={taskForm.description}
+                  onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })}
+                  placeholder="Ej. Confirmar comprobante de pago..."
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowTaskModal(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingTask}
+                  style={{ backgroundColor: 'var(--brand-primary)' }}
+                  className="px-5 py-2 rounded-xl text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                >
+                  {savingTask ? 'Agendando...' : 'Agendar'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

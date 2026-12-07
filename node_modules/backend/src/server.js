@@ -36,6 +36,7 @@ import {
   contactEmailsRouter,
   quotesRouter,
 } from './routes/quotes-email.routes.js';
+import tasksRoutes from './routes/tasks.routes.js';
 import { authMiddleware } from './middleware/auth.middleware.js';
 import { requireActiveSubscription } from './middleware/subscription.middleware.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
@@ -189,6 +190,7 @@ app.use('/api/forms', requireActiveSubscription, privateFormsRouter);
 app.use('/api/contacts/:contactId/emails', authMiddleware, requireActiveSubscription, contactEmailsRouter);
 app.use('/api/emails', authMiddleware, requireActiveSubscription, emailsRouter);
 app.use('/api/quotes', authMiddleware, requireActiveSubscription, quotesRouter);
+app.use('/api/tasks', authMiddleware, requireActiveSubscription, tasksRoutes);
 
 // Organization, Settings & Assistant routes
 app.use('/api/organization/payments', paymentRoutes);

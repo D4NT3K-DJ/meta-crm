@@ -43,6 +43,7 @@ model Organization {
   emailConfig        EmailConfig?
   emailLogs          EmailLog[]
   quotes             Quote[]
+  crmTasks           CrmTask[]
 
   @@index([waPhoneNumberId])
   @@map("organizations")
@@ -114,6 +115,8 @@ model User {
   auditLogs             AuditLog[]
   sentEmails            EmailLog[]
   createdQuotes         Quote[]
+  assignedTasks         CrmTask[]       @relation("TaskAssignedTo")
+  createdTasks          CrmTask[]       @relation("TaskCreatedBy")
 
   @@index([organizationId])
   @@map("users")
@@ -154,6 +157,7 @@ model Contact {
   formSubmissions    FormSubmission[]
   emailLogs          EmailLog[]
   quotes             Quote[]
+  crmTasks           CrmTask[]
 
   @@index([organizationId])
   @@index([email])
@@ -194,6 +198,7 @@ model Conversation {
   messages        Message[]
   activities      Activity[]
   auditLogs       AuditLog[]
+  crmTasks        CrmTask[]
 
   @@index([organizationId])
   @@index([contactId])
@@ -640,5 +645,39 @@ model Quote {
   @@index([contactId])
   @@index([status])
   @@map("quotes")
+}
+
+model CrmTask {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedToId   String
+  assignedTo     User          @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: Cascade)
+  createdById    String?
+  createdBy      User?         @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  contactId      String?
+  contact        Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  title          String
+  description    String?       @db.Text
+  type           String        @default("FOLLOW_UP") // CALL, MEETING, FOLLOW_UP, WHATSAPP, EMAIL
+  priority       String        @default("MEDIUM")    // LOW, MEDIUM, HIGH, URGENT
+  dueDate        DateTime
+  reminderAt     DateTime?
+  status         String        @default("PENDING")   // PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+  completedAt    DateTime?
+  outcomeNotes   String?       @db.Text
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([organizationId])
+  @@index([assignedToId])
+  @@index([contactId])
+  @@index([conversationId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("crm_tasks")
 }
 

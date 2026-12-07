@@ -5,19 +5,49 @@ import { useTheme } from '../context/ThemeContext';
 import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { AICompanion } from './AICompanion';
 import { InstallPWABanner } from './InstallPWABanner';
+import { api } from '../lib/api';
 
 export function Layout({ children }) {
   const { user, logout, isAuthenticated } = useAuth();
   const { organization } = useOrganization();
   const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [taskAlerts, setTaskAlerts] = useState({ count: 0, overdueCount: 0, upcomingCount: 0, tasks: [] });
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   // Colapsar automáticamente la barra lateral en móviles al navegar entre rutas
   useEffect(() => {
     setSidebarOpen(false);
+    setAlertsOpen(false);
   }, [location.pathname]);
+
+  const fetchTaskAlerts = async () => {
+    if (!isAuthenticated) return;
+    try {
+      const data = await api.getUpcomingTaskAlerts();
+      if (data) setTaskAlerts(data);
+    } catch {
+      // Silenciar errores de red en polling de alertas
+    }
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    fetchTaskAlerts();
+    const timer = setInterval(fetchTaskAlerts, 60000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, location.pathname]);
+
+  const handleQuickCompleteAlert = async (taskId) => {
+    try {
+      await api.completeTask(taskId, 'Completada desde recordatorios');
+      await fetchTaskAlerts();
+    } catch {
+      // Ignorar si falla
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -31,6 +61,7 @@ export function Layout({ children }) {
     { path: '/campaigns', label: 'Campañas Masivas', icon: '📣' },
     { path: '/forms', label: 'Formularios Web', icon: '📝' },
     { path: '/quotes', label: 'Cotizaciones PDF', icon: '📄' },
+    { path: '/tasks', label: 'Agenda y Tareas', icon: '📅' },
     { path: '/pipeline', label: 'Pipeline', icon: '📈' },
     { path: '/activities', label: 'Actividades', icon: '📅' },
     { path: '/tags', label: 'Etiquetas', icon: '🏷️' },
@@ -195,6 +226,111 @@ export function Layout({ children }) {
 
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <InstallPWABanner variant="header" />
+
+              {/* Campana de Recordatorios de Tareas en Tiempo Real */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAlertsOpen((o) => !o)}
+                  aria-label="Recordatorios de tareas"
+                  title="Recordatorios de tareas"
+                  className="relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/70 transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center text-sm"
+                >
+                  <span>🔔</span>
+                  {taskAlerts.count > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                      {taskAlerts.count > 99 ? '99+' : taskAlerts.count}
+                    </span>
+                  )}
+                </button>
+
+                {alertsOpen && (
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200/80 dark:border-slate-800">
+                      <div>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                          Recordatorios y Tareas
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {taskAlerts.overdueCount} vencidas • {taskAlerts.upcomingCount} próximas
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAlertsOpen(false);
+                          navigate('/tasks');
+                        }}
+                        className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
+                      >
+                        Ver agenda →
+                      </button>
+                    </div>
+
+                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                      {taskAlerts.tasks && taskAlerts.tasks.length > 0 ? (
+                        taskAlerts.tasks.map((t) => {
+                          const isOverdue = new Date(t.dueDate) < new Date();
+                          return (
+                            <div key={t.id} className="p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5">
+                                    {isOverdue && (
+                                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                                        Vencida
+                                      </span>
+                                    )}
+                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                                      {new Date(t.dueDate).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs font-semibold text-slate-900 dark:text-white mt-0.5 truncate">
+                                    {t.title}
+                                  </p>
+                                  {t.contact && (
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                      📇 {t.contact.name || t.contact.phone}
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center gap-1 shrink-0">
+                                  {t.conversationId && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setAlertsOpen(false);
+                                        navigate(`/conversations/${t.conversationId}`);
+                                      }}
+                                      className="px-2 py-1 text-[11px] rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                      title="Abrir chat"
+                                    >
+                                      💬
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickCompleteAlert(t.id)}
+                                    className="px-2 py-1 text-[11px] rounded-lg bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/30 font-semibold"
+                                    title="Completar tarea"
+                                  >
+                                    ✓
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                          No tienes tareas vencidas ni próximas 🎉
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Interruptor elegante Dark/Light en cabecera */}
               <button

@@ -425,6 +425,28 @@ export const api = {
     a.remove();
     URL.revokeObjectURL(url);
   },
+
+  // Agenda, Tasks & Real-Time Reminders
+  getTasks: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request(`/tasks${qs ? `?${qs}` : ''}`);
+  },
+  getUpcomingTaskAlerts: () => request('/tasks/upcoming-alerts'),
+  createTask: (data) => request('/tasks', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  updateTask: (id, data) => request(`/tasks/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+  completeTask: (id, outcomeNotes = null) => request(`/tasks/${id}/complete`, {
+    method: 'PATCH',
+    body: JSON.stringify({ outcomeNotes }),
+  }),
+  deleteTask: (id) => request(`/tasks/${id}`, {
+    method: 'DELETE',
+  }),
 };
 
 export { ApiError };
