@@ -245,9 +245,14 @@ export const api = {
   getInstagramMedia: () => request('/instagram/media'),
 
   // Organization & White-Label
+  getPublicBranding: () => request('/public/branding'),
   getOrganization: () => request('/organization'),
   updateOrganization: (data) => request('/organization', {
     method: 'PATCH',
+    body: JSON.stringify(data),
+  }),
+  uploadBrandingImage: (data) => request('/organization/branding/upload', {
+    method: 'POST',
     body: JSON.stringify(data),
   }),
   getIntegration: () => request('/organization/integration'),

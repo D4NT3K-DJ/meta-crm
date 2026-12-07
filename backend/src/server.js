@@ -76,11 +76,19 @@ app.use(
 // over the raw, unmodified bytes Meta sent — not a re-serialized copy — or
 // valid signatures will fail to match.
 app.use(express.json({
+  limit: '5mb',
   verify: (req, _res, buf) => {
     req.rawBody = buf;
   },
 }));
 app.use(morgan('dev'));
+
+// Servir archivos subidos de Marca Blanca (logos, favicons)
+const uploadsDir = path.join(__dirname, '..', '..', 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir, { maxAge: '7d' }));
 
 // Rate limiting. Applied globally (generous) plus a stricter limiter on the
 // auth endpoints, which are the most attractive brute-force/credential-
@@ -115,6 +123,45 @@ app.use('/api/auth', authRoutes);
 app.use('/api/public/forms', publicFormsRouter);
 app.use('/api/public/meta', metaComplianceRoutes);
 app.use('/api/webhooks/n8n', webhooksN8nRoutes);
+
+// Public White-Label branding lookup (for Login screen)
+app.get('/api/public/branding', async (req, res) => {
+  try {
+    const org = await prisma.organization.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: {
+        name: true,
+        brandName: true,
+        logoUrl: true,
+        faviconUrl: true,
+        primaryColor: true,
+        secondaryColor: true,
+        accentColor: true,
+      },
+    });
+    res.json(
+      org || {
+        name: 'Meta CRM Pro',
+        brandName: 'Meta CRM Pro',
+        logoUrl: null,
+        faviconUrl: null,
+        primaryColor: '#2563EB',
+        secondaryColor: '#4F46E5',
+        accentColor: '#0EA5E9',
+      }
+    );
+  } catch {
+    res.json({
+      name: 'Meta CRM Pro',
+      brandName: 'Meta CRM Pro',
+      logoUrl: null,
+      faviconUrl: null,
+      primaryColor: '#2563EB',
+      secondaryColor: '#4F46E5',
+      accentColor: '#0EA5E9',
+    });
+  }
+});
 
 // Billing & Subscription routes (always accessible to authenticated users)
 app.use('/api/billing', billingRoutes);

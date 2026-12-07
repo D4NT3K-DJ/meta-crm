@@ -70,10 +70,10 @@ export function Pipeline() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pipeline de Ventas</h1>
-          <p className="text-slate-400">No hay pipelines configurados</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Pipeline de Ventas</h1>
+          <p className="text-slate-500 dark:text-slate-400">No hay pipelines configurados</p>
         </div>
-        <div className="bg-slate-800 border border-slate-700 rounded-xl p-8 text-center">
+        <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center">
           <button
             onClick={() => setShowCreateModal(true)}
             className="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium"
@@ -89,14 +89,14 @@ export function Pipeline() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Pipeline de Ventas</h1>
-          <p className="text-slate-400">Gestiona tus oportunidades en kanban</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Pipeline de Ventas</h1>
+          <p className="text-slate-500 dark:text-slate-400">Gestiona tus oportunidades en kanban</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={selectedPipelineId}
             onChange={(e) => setSelectedPipelineId(e.target.value)}
-            className="px-4 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
+            className="px-4 py-2 bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
           >
             {pipelines.map(p => (
               <option key={p.id} value={p.id}>{p.name} {p.isDefault && '(Por defecto)'}</option>
@@ -117,18 +117,18 @@ export function Pipeline() {
             {kanban.stages.map((stage) => (
               <div
                 key={stage.id}
-                className="flex-shrink-0 w-80 bg-slate-800 border border-slate-700 rounded-xl flex flex-col"
+                className="flex-shrink-0 w-80 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl flex flex-col"
                 style={{ borderTop: `4px solid ${stage.color}` }}
               >
                 {/* Stage Header */}
-                <div className="p-4 border-b border-slate-700">
+                <div className="p-4 border-b border-slate-200 dark:border-slate-700">
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-semibold text-white">{stage.name}</h3>
-                    <span className="px-2 py-0.5 text-xs bg-slate-700 text-slate-300 rounded-full">
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{stage.name}</h3>
+                    <span className="px-2 py-0.5 text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full">
                       {stage.entries.length}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-400">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Prob: {stage.probability}%</span>
                     {stage.isClosed && (
                       <span className={`px-1.5 py-0.5 rounded ${stage.isWon ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`}>
@@ -171,14 +171,14 @@ export function Pipeline() {
                       onDragEnd={(e) => {
                         e.currentTarget.classList.remove('opacity-50');
                       }}
-                      className="bg-slate-900 border border-slate-700 rounded-lg p-3 hover:border-primary-500 cursor-grab active:cursor-grabbing transition-colors"
+                      className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-lg p-3 hover:border-primary-500 cursor-grab active:cursor-grabbing transition-colors"
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-white truncate">
+                          <p className="font-medium text-slate-900 dark:text-white truncate">
                             {entry.contact?.firstName} {entry.contact?.lastName || ''}
                           </p>
-                          <p className="text-xs text-slate-400 truncate">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                             {entry.contact?.company || entry.contact?.email || 'Sin empresa'}
                           </p>
                         </div>
@@ -189,7 +189,7 @@ export function Pipeline() {
                         </p>
                       )}
                       {entry.expectedCloseDate && (
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           Cierre: {new Date(entry.expectedCloseDate).toLocaleDateString('es-MX')}
                         </p>
                       )}
@@ -198,7 +198,7 @@ export function Pipeline() {
                 </div>
 
                 {/* Add entry button */}
-                <button className="w-full px-4 py-2 text-slate-400 hover:text-white hover:bg-slate-700 border-t border-slate-700 transition-colors text-sm">
+                <button className="w-full px-4 py-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-slate-700 border-t border-slate-200 dark:border-slate-700 transition-colors text-sm">
                   + Agregar oportunidad
                 </button>
               </div>
@@ -210,25 +210,25 @@ export function Pipeline() {
       {/* Create Pipeline Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowCreateModal(false)}>
-          <div className="bg-slate-800 border border-slate-700 rounded-xl w-full max-w-md" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-slate-700">
-              <h2 className="text-lg font-semibold text-white">Nuevo Pipeline</h2>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-white">✕</button>
+          <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Nuevo Pipeline</h2>
+              <button onClick={() => setShowCreateModal(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">✕</button>
             </div>
             <form onSubmit={handleCreatePipeline} className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">Nombre del Pipeline</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nombre del Pipeline</label>
                 <input
                   type="text"
                   value={newPipelineName}
                   onChange={(e) => setNewPipelineName(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-[#111827] border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
                   placeholder="ej. Pipeline Ventas Q1"
                 />
               </div>
               <div className="flex gap-3 pt-2">
-                <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg">
+                <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-600 text-slate-900 dark:text-white rounded-lg">
                   Cancelar
                 </button>
                 <button type="submit" className="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg">

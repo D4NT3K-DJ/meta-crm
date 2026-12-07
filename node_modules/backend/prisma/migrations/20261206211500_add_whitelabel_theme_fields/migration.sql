@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "brandName" TEXT;
+ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "faviconUrl" TEXT;
+ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "secondaryColor" TEXT NOT NULL DEFAULT '#4F46E5';
+ALTER TABLE "organizations" ADD COLUMN IF NOT EXISTS "accentColor" TEXT NOT NULL DEFAULT '#0EA5E9';

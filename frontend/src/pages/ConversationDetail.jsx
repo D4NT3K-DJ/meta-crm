@@ -169,17 +169,15 @@ export function ConversationDetail() {
   if (!conversation) return null;
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100vh-8.5rem)] min-h-[460px] bg-slate-800 sm:border sm:border-slate-700 sm:rounded-2xl overflow-hidden">
+    <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] sm:h-[calc(100vh-8.5rem)] min-h-[460px] bg-white dark:bg-[#1E293B] sm:border sm:border-slate-700 sm:rounded-2xl overflow-hidden">
       {/* Panel Izquierdo: Lista de Chats (Siempre visible en lg+, alternable en móviles) */}
       <aside
-        className={`${
-          showMobileInbox ? 'flex w-full' : 'hidden'
-        } lg:flex lg:w-80 flex-col border-r border-slate-700/80 bg-slate-900/70 shrink-0`}
+        className={`${ showMobileInbox ? 'flex w-full' : 'hidden' } lg:flex lg:w-80 flex-col border-r border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#111827]/90 shrink-0`}
       >
-        <div className="px-4 py-3 border-b border-slate-700/80 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-extrabold text-white">Chats Recientes</h3>
-            <p className="text-[11px] text-slate-400">{inboxList.length} conversaciones</p>
+            <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Chats Recientes</h3>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{inboxList.length} conversaciones</p>
           </div>
           {showMobileInbox && (
             <button
@@ -200,13 +198,9 @@ export function ConversationDetail() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectConversation(item.id)}
-                className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors min-h-[64px] ${
-                  isActive
-                    ? 'bg-sky-600/20 border-l-4 border-sky-500'
-                    : 'hover:bg-slate-800/70 active:bg-slate-800'
-                }`}
+                className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors min-h-[64px] ${ isActive ? 'bg-sky-600/20 border-l-4 border-sky-500' : 'hover:bg-slate-800/70 active:bg-slate-800' }`}
               >
-                <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center text-white text-sm font-bold shrink-0 overflow-hidden">
+                <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold shrink-0 overflow-hidden">
                   {item.contact?.avatarUrl ? (
                     <img src={item.contact.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
                   ) : (
@@ -215,14 +209,14 @@ export function ConversationDetail() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-white truncate">
+                    <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
                       {item.contact?.firstName} {item.contact?.lastName || ''}
                     </p>
-                    <span className="text-[10px] text-slate-400 shrink-0">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 shrink-0">
                       {CHANNEL_ICONS[item.channel] || '💬'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {item.messages?.[0]?.content || 'Sin mensajes'}
                   </p>
                 </div>
@@ -233,21 +227,21 @@ export function ConversationDetail() {
       </aside>
 
       {/* Panel Derecho: Conversación Activa */}
-      <div className={`${showMobileInbox ? 'hidden lg:flex' : 'flex'} flex-1 flex-col min-w-0 bg-slate-800`}>
+      <div className={`${showMobileInbox ? 'hidden lg:flex' : 'flex'} flex-1 flex-col min-w-0 bg-white dark:bg-[#1E293B]`}>
         {/* Header del Chat */}
-        <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 border-b border-slate-700 bg-slate-900/60">
+        <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50/90 dark:bg-[#0F172A]/80">
           {/* Botón rápido para volver o alternar lista de chats en teléfonos */}
           <button
             type="button"
             onClick={() => setShowMobileInbox(true)}
             aria-label="Ver lista de chats"
-            className="lg:hidden px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1 shrink-0 min-h-[40px]"
+            className="lg:hidden px-2.5 py-2 rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center gap-1 shrink-0 min-h-[40px]"
           >
             <span>←</span>
             <span>Chats</span>
           </button>
 
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 text-sm sm:text-base font-bold shrink-0 overflow-hidden">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 text-sm sm:text-base font-bold shrink-0 overflow-hidden">
             {conversation.contact?.avatarUrl ? (
               <img src={conversation.contact.avatarUrl} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -257,7 +251,7 @@ export function ConversationDetail() {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-bold text-white truncate">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                 {conversation.contact?.firstName} {conversation.contact?.lastName || ''}
               </h2>
               <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${STATUS_COLORS[conversation.status] || ''}`}>
@@ -268,7 +262,7 @@ export function ConversationDetail() {
               </span>
               <span className="text-base sm:text-lg shrink-0">{CHANNEL_ICONS[conversation.channel] || '💬'}</span>
             </div>
-            <p className="text-[11px] text-slate-400 truncate">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
               {conversation.contact?.phone || conversation.contact?.email || 'Sin contacto'}
             </p>
           </div>
@@ -298,11 +292,7 @@ export function ConversationDetail() {
                 className={`flex ${msg.direction === 'OUTBOUND' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[82%] sm:max-w-[70%] px-3.5 py-2 rounded-2xl shadow-sm ${
-                    msg.direction === 'OUTBOUND'
-                      ? 'bg-sky-600 text-white rounded-tr-none'
-                      : 'bg-slate-700 text-white rounded-tl-none'
-                  }`}
+                  className={`max-w-[82%] sm:max-w-[70%] px-3.5 py-2 rounded-2xl shadow-sm ${ msg.direction === 'OUTBOUND' ? 'bg-sky-600 text-white rounded-tr-none' : 'bg-slate-700 text-white rounded-tl-none' }`}
                 >
                   <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
                   <div className="flex items-center justify-end gap-1.5 mt-1 text-[10px] opacity-80">
@@ -337,7 +327,7 @@ export function ConversationDetail() {
         {conversation.status !== 'CLOSED' && (
           <form
             onSubmit={handleSend}
-            className="p-2.5 sm:p-4 border-t border-slate-700 bg-slate-900/70 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-4"
+            className="p-2.5 sm:p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#111827]/90 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-4"
           >
             <div className="flex gap-2 items-center">
               <input
@@ -346,7 +336,7 @@ export function ConversationDetail() {
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Escribe un mensaje..."
                 disabled={sending}
-                className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none min-h-[44px]"
+                className="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none min-h-[44px]"
               />
               <button
                 type="submit"

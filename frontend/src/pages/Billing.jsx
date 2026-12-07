@@ -265,8 +265,8 @@ export function Billing() {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <div className="w-12 h-12 border-4 border-slate-700 border-t-sky-500 rounded-full animate-spin"></div>
-        <p className="text-slate-400 text-sm font-semibold">Cargando Módulo de Facturación SaaS...</p>
+        <div className="w-12 h-12 border-4 border-slate-200 dark:border-slate-700 border-t-sky-500 rounded-full animate-spin"></div>
+        <p className="text-slate-500 dark:text-slate-400 text-sm font-semibold">Cargando Módulo de Facturación SaaS...</p>
       </div>
     );
   }
@@ -274,46 +274,36 @@ export function Billing() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16">
       {/* 1. Header Ejecutivo & Selector de Modo Super-Admin */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Facturación & Planes SaaS
             </h1>
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black uppercase ${
-                isSuspended
-                  ? 'bg-rose-950/80 text-rose-400 border border-rose-800/80'
-                  : subscriptionData?.status === 'TRIAL'
-                  ? 'bg-purple-950/80 text-purple-400 border border-purple-800/80'
-                  : 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-black uppercase ${ isSuspended ? 'bg-rose-950/80 text-rose-400 border border-rose-800/80' : subscriptionData?.status === 'TRIAL' ? 'bg-purple-950/80 text-purple-400 border border-purple-800/80' : 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80' }`}
             >
               <span className={`w-2 h-2 rounded-full ${isSuspended ? 'bg-rose-500' : 'bg-emerald-400 animate-ping'}`} />
               {subscriptionData?.status === 'TRIAL' ? 'Prueba Gratuita' : isSuspended ? 'Suspendido' : 'Activo'}
             </span>
           </div>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
             Gestiona la mensualidad de tu CRM multi-inquilino, métodos de pago y cupones de crédito.
           </p>
         </div>
 
         {/* Selector de Vistas para Super-Admin */}
         {isSuperAdmin && (
-          <div className="flex items-center gap-2 p-1 bg-slate-900 border border-slate-700/80 rounded-xl">
+          <div className="flex items-center gap-2 p-1 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700/80 rounded-xl">
             <button
               onClick={() => setActiveView('client')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                activeView === 'client' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${ activeView === 'client' ? 'bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400 hover:text-white' }`}
             >
               👤 Mi Facturación
             </button>
             <button
               onClick={() => setActiveView('admin')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                activeView === 'admin' ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-400 hover:text-indigo-300'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${ activeView === 'admin' ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-400 hover:text-indigo-300' }`}
             >
               <span>👑</span> Control Super-Admin
               {pendingInvoices.length > 0 && (
@@ -338,25 +328,25 @@ export function Billing() {
       {activeView === 'client' && (
         <div className="space-y-8">
           {/* Tarjeta de Estado de Suscripción Principal */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-6 lg:p-8 shadow-2xl">
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 lg:p-8 shadow-2xl">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-xl">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Plan Actual en Uso
                 </span>
                 <div className="flex items-baseline gap-3">
-                  <h2 className="text-3xl lg:text-4xl font-black text-white tracking-tight">
+                  <h2 className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                     {currentPlan === 'ENTERPRISE'
                       ? 'Enterprise VIP'
                       : currentPlan === 'PRO'
                       ? 'Profesional Élite'
                       : 'Starter CRM'}
                   </h2>
-                  <span className="text-xl font-bold text-slate-400">
+                  <span className="text-xl font-bold text-slate-500 dark:text-slate-400">
                     {formatCurrency(subscriptionData?.price || 59)} / mes
                   </span>
                 </div>
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   {isSuspended
                     ? '⚠️ Tu cuenta ha alcanzado la fecha de corte. Renueva tu suscripción para reactivar la recepción de webhooks de WhatsApp e Instagram.'
                     : `Tu suscripción se renovará automáticamente el ${formatDate(subscriptionData?.currentPeriodEnd)}.`}
@@ -365,20 +355,14 @@ export function Billing() {
                 {/* Barra de progreso de días */}
                 <div className="pt-2">
                   <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-slate-300">Días Restantes en este Ciclo</span>
+                    <span className="text-slate-700 dark:text-slate-300">Días Restantes en este Ciclo</span>
                     <span className={daysLeft <= 3 ? 'text-rose-400 font-black' : 'text-emerald-400'}>
                       {daysLeft} días
                     </span>
                   </div>
-                  <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden p-0.5 border border-slate-700/50">
+                  <div className="w-full bg-white dark:bg-[#1E293B] rounded-full h-3 overflow-hidden p-0.5 border border-slate-700/50">
                     <div
-                      className={`h-2 rounded-full transition-all duration-700 ${
-                        daysLeft <= 3
-                          ? 'bg-rose-500'
-                          : daysLeft <= 7
-                          ? 'bg-amber-400'
-                          : 'bg-emerald-500'
-                      }`}
+                      className={`h-2 rounded-full transition-all duration-700 ${ daysLeft <= 3 ? 'bg-rose-500' : daysLeft <= 7 ? 'bg-amber-400' : 'bg-emerald-500' }`}
                       style={{ width: `${Math.min(100, Math.max(5, (daysLeft / 30) * 100))}%` }}
                     />
                   </div>
@@ -413,8 +397,8 @@ export function Billing() {
           {/* Grid de Planes Disponibles */}
           <div>
             <div className="text-center max-w-2xl mx-auto mb-8">
-              <h2 className="text-2xl font-black text-white tracking-tight">Planes y Tarifas del Software</h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Planes y Tarifas del Software</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Elige el plan que mejor se adapte al volumen comercial y equipo de tu organización.
               </p>
             </div>
@@ -449,9 +433,7 @@ export function Billing() {
                 return (
                   <div
                     key={p.tier}
-                    className={`relative bg-slate-900 border rounded-3xl p-6 flex flex-col justify-between shadow-xl transition-all duration-300 hover:-translate-y-1 ${
-                      p.isPopular ? 'border-sky-500/80 shadow-sky-950/40' : 'border-slate-800'
-                    }`}
+                    className={`relative bg-white dark:bg-[#111827] border rounded-3xl p-6 flex flex-col justify-between shadow-xl transition-all duration-300 hover:-translate-y-1 ${ p.isPopular ? 'border-sky-500/80 shadow-sky-950/40' : 'border-slate-800' }`}
                   >
                     {p.isPopular && (
                       <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-sky-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full shadow-md">
@@ -460,17 +442,17 @@ export function Billing() {
                     )}
 
                     <div>
-                      <h3 className="text-lg font-black text-white">{p.name}</h3>
-                      <p className="text-xs text-slate-400 mt-1">{p.desc}</p>
+                      <h3 className="text-lg font-black text-slate-900 dark:text-white">{p.name}</h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{p.desc}</p>
 
                       <div className="mt-4 mb-6 flex items-baseline gap-1">
-                        <span className="text-3xl font-black text-white">{formatCurrency(p.price)}</span>
-                        <span className="text-xs text-slate-400 font-bold">/ mes</span>
+                        <span className="text-3xl font-black text-slate-900 dark:text-white">{formatCurrency(p.price)}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">/ mes</span>
                       </div>
 
-                      <div className="space-y-2.5 pt-4 border-t border-slate-800/80">
+                      <div className="space-y-2.5 pt-4 border-t border-slate-200/80 dark:border-slate-800">
                         {p.features.map((f, i) => (
-                          <div key={i} className="flex items-center gap-2 text-xs text-slate-300">
+                          <div key={i} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                             <span className="text-emerald-400 font-black">✓</span>
                             <span>{f}</span>
                           </div>
@@ -484,11 +466,7 @@ export function Billing() {
                         setReportAmount(p.price);
                         setShowPaymentModal(true);
                       }}
-                      className={`mt-6 w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-md ${
-                        isCurrent
-                          ? 'bg-slate-800 text-slate-300 border border-slate-700'
-                          : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white'
-                      }`}
+                      className={`mt-6 w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-md ${ isCurrent ? 'bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-700' : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white' }`}
                     >
                       {isCurrent ? 'Plan Actual (Pagar Renovación)' : 'Seleccionar este Plan'}
                     </button>
@@ -499,13 +477,13 @@ export function Billing() {
           </div>
 
           {/* Caja de Canje de Gift Cards */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 lg:p-8 shadow-xl">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 lg:p-8 shadow-xl">
             <div className="max-w-xl">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">🎁</span>
-                <h3 className="text-lg font-black text-white tracking-tight">¿Tienes un Código de Gift Card o Cupón?</h3>
+                <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">¿Tienes un Código de Gift Card o Cupón?</h3>
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Ingresa tu código prepagado para acreditar saldo a tu mensualidad o activar meses gratis de suscripción al instante.
               </p>
 
@@ -515,7 +493,7 @@ export function Billing() {
                   value={giftCardCode}
                   onChange={(e) => setGiftCardCode(e.target.value.toUpperCase())}
                   placeholder="EJ: GIFT-ABCD-1234"
-                  className="flex-1 px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-xs font-mono font-bold tracking-widest focus:ring-2 focus:ring-sky-500 outline-none"
+                  className="flex-1 px-4 py-2.5 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-500 text-xs font-mono font-bold tracking-widest focus:ring-2 focus:ring-sky-500 outline-none"
                 />
                 <button
                   type="submit"
@@ -528,11 +506,7 @@ export function Billing() {
 
               {giftCardResult && (
                 <div
-                  className={`mt-3 p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
-                    giftCardResult.success
-                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                      : 'bg-rose-950 text-rose-400 border border-rose-800'
-                  }`}
+                  className={`mt-3 p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${ giftCardResult.success ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-rose-950 text-rose-400 border border-rose-800' }`}
                 >
                   <span>{giftCardResult.success ? '✓' : '⚠️'}</span>
                   <span>{giftCardResult.message}</span>
@@ -542,8 +516,8 @@ export function Billing() {
           </div>
 
           {/* Historial de Facturas y Comprobantes */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl overflow-hidden">
-            <h3 className="text-base font-extrabold text-white mb-4">Historial de Pagos y Facturas</h3>
+          <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-xl overflow-hidden">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white mb-4">Historial de Pagos y Facturas</h3>
 
             {invoices.length === 0 ? (
               <div className="p-8 text-center text-slate-500 text-xs">
@@ -552,7 +526,7 @@ export function Billing() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-800">
+                  <thead className="bg-slate-50 dark:bg-[#0F172A]/80 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] font-bold border-b border-slate-200/80 dark:border-slate-800">
                     <tr>
                       <th className="py-3 px-4">Fecha</th>
                       <th className="py-3 px-4">Plan</th>
@@ -562,29 +536,23 @@ export function Billing() {
                       <th className="py-3 px-4">Estado</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
                     {invoices.map((inv) => (
                       <tr key={inv.id} className="hover:bg-slate-800/30 transition-colors">
                         <td className="py-3 px-4 font-medium">{formatDate(inv.createdAt)}</td>
-                        <td className="py-3 px-4 font-bold text-white">{inv.planTier}</td>
+                        <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">{inv.planTier}</td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
                             {inv.paymentMethod}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
+                        <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           {inv.referenceCode || 'N/A'}
                         </td>
-                        <td className="py-3 px-4 font-black text-white">{formatCurrency(inv.amount)}</td>
+                        <td className="py-3 px-4 font-black text-slate-900 dark:text-white">{formatCurrency(inv.amount)}</td>
                         <td className="py-3 px-4">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                              inv.status === 'PAID'
-                                ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-                                : inv.status === 'PENDING_VERIFICATION'
-                                ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                                : 'bg-rose-950 text-rose-400 border border-rose-800'
-                            }`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${ inv.status === 'PAID' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : inv.status === 'PENDING_VERIFICATION' ? 'bg-amber-950 text-amber-400 border border-amber-800' : 'bg-rose-950 text-rose-400 border border-rose-800' }`}
                           >
                             {inv.status === 'PAID'
                               ? 'Pagado'
@@ -609,27 +577,27 @@ export function Billing() {
       {activeView === 'admin' && isSuperAdmin && (
         <div className="space-y-8 animate-in fade-in">
           {/* 1. Bandeja de Pagos Pendientes de Verificación */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 lg:p-8 shadow-xl">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 lg:p-8 shadow-xl">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-xl font-black text-white tracking-tight">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                   Bandeja de Pagos Pendientes (Pago Móvil / Zelle)
                 </h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Revisa los comprobantes bancarios ingresados por los clientes. Al hacer clic en Aprobar, se extenderá automáticamente la suscripción por 30 días.
                 </p>
               </div>
               <button
                 onClick={loadAdminData}
                 disabled={loadingAdminData}
-                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all"
+                className="px-3.5 py-1.5 bg-white dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-xl transition-all"
               >
                 {loadingAdminData ? 'Sincronizando...' : 'Refrescar'}
               </button>
             </div>
 
             {pendingInvoices.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 text-xs bg-slate-950/40 rounded-2xl border border-slate-800/60">
+              <div className="p-8 text-center text-slate-500 text-xs bg-slate-950/40 rounded-2xl border border-slate-200/60 dark:border-slate-800/60">
                 ✓ No hay pagos pendientes de verificación en este momento.
               </div>
             ) : (
@@ -637,27 +605,27 @@ export function Billing() {
                 {pendingInvoices.map((inv) => (
                   <div
                     key={inv.id}
-                    className="p-5 bg-slate-950/70 border border-slate-800 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="p-5 bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-base font-black text-white">
+                        <span className="text-base font-black text-slate-900 dark:text-white">
                           {inv.organization?.name || 'Organización'}
                         </span>
                         <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-950 text-indigo-400 border border-indigo-800">
                           {inv.planTier}
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-slate-800 text-slate-300">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300">
                           {inv.paymentMethod}
                         </span>
                       </div>
 
-                      <p className="text-xs text-slate-300">
-                        Referencia: <strong className="text-white font-mono">{inv.referenceCode}</strong> | Monto: <strong className="text-emerald-400">{formatCurrency(inv.amount)}</strong>
+                      <p className="text-xs text-slate-700 dark:text-slate-300">
+                        Referencia: <strong className="text-slate-900 dark:text-white font-mono">{inv.referenceCode}</strong> | Monto: <strong className="text-emerald-400">{formatCurrency(inv.amount)}</strong>
                       </p>
 
                       {inv.notes && (
-                        <p className="text-[11px] text-slate-400 italic">"{inv.notes}"</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">"{inv.notes}"</p>
                       )}
 
                       {inv.proofUrl && (
@@ -694,29 +662,29 @@ export function Billing() {
 
           {/* 2. Generador de Gift Cards y Cupones */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-              <h3 className="text-base font-black text-white mb-1">Generar Nueva Gift Card</h3>
-              <p className="text-xs text-slate-400 mb-4">
+            <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-xl">
+              <h3 className="text-base font-black text-slate-900 dark:text-white mb-1">Generar Nueva Gift Card</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
                 Crea códigos prepagados para promociones, canjes VIP o meses gratis.
               </p>
 
               <form onSubmit={handleCreateGiftCard} className="space-y-4 text-xs">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Días de Bonificación</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Días de Bonificación</label>
                   <input
                     type="number"
                     value={newCardDays}
                     onChange={(e) => setNewCardDays(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Plan a Desbloquear</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Plan a Desbloquear</label>
                   <select
                     value={newCardPlan}
                     onChange={(e) => setNewCardPlan(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none"
                   >
                     <option value="STARTER">Starter CRM ($29)</option>
                     <option value="PRO">Profesional Élite ($59)</option>
@@ -725,13 +693,13 @@ export function Billing() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Código Personalizado (Opcional)</label>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Código Personalizado (Opcional)</label>
                   <input
                     type="text"
                     value={newCardCustomCode}
                     onChange={(e) => setNewCardCustomCode(e.target.value.toUpperCase())}
                     placeholder="EJ: PROMO-VERANO-30"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none font-mono"
+                    className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none font-mono"
                   />
                 </div>
 
@@ -746,12 +714,12 @@ export function Billing() {
             </div>
 
             {/* Lista de Gift Cards Creadas */}
-            <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl overflow-hidden">
-              <h3 className="text-base font-black text-white mb-4">Códigos de Gift Cards Creados</h3>
+            <div className="lg:col-span-2 bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-xl overflow-hidden">
+              <h3 className="text-base font-black text-slate-900 dark:text-white mb-4">Códigos de Gift Cards Creados</h3>
 
               <div className="overflow-x-auto max-h-[350px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
+                  <thead className="bg-slate-50 dark:bg-[#0F172A]/80 text-slate-500 dark:text-slate-400 uppercase text-[10px] font-bold border-b border-slate-200/80 dark:border-slate-800">
                     <tr>
                       <th className="py-2.5 px-3">Código</th>
                       <th className="py-2.5 px-3">Días</th>
@@ -760,22 +728,20 @@ export function Billing() {
                       <th className="py-2.5 px-3">Canjeado por</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
                     {giftCardsList.map((c) => (
                       <tr key={c.id}>
-                        <td className="py-2.5 px-3 font-mono font-bold text-white">{c.code}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-slate-900 dark:text-white">{c.code}</td>
                         <td className="py-2.5 px-3 font-black text-emerald-400">+{c.daysBonus}d</td>
                         <td className="py-2.5 px-3 font-semibold">{c.planTier || 'PRO'}</td>
                         <td className="py-2.5 px-3">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                              c.isRedeemed ? 'bg-rose-950 text-rose-400' : 'bg-emerald-950 text-emerald-400'
-                            }`}
+                            className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${ c.isRedeemed ? 'bg-rose-950 text-rose-400' : 'bg-emerald-950 text-emerald-400' }`}
                           >
                             {c.isRedeemed ? 'Canjeada' : 'Disponible'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-slate-400">{c.redeemedBy?.name || '—'}</td>
+                        <td className="py-2.5 px-3 text-slate-500 dark:text-slate-400">{c.redeemedBy?.name || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -787,7 +753,7 @@ export function Billing() {
       )}
 
       {/* Pie de página legal SaaS */}
-      <footer className="pt-6 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <footer className="pt-6 border-t border-slate-200/70 dark:border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <span>Massive Media • Meta CRM Pro — Facturación y Cumplimiento SaaS</span>
         <div className="flex items-center gap-4">
           <Link to="/privacidad" className="hover:text-slate-300 transition-colors">
@@ -809,20 +775,20 @@ export function Billing() {
       {/* ============================================================== */}
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative overflow-hidden animate-in fade-in zoom-in-95">
             {/* Cabecera del Modal */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
               <div>
-                <h3 className="text-lg font-black text-white">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white">
                   Pagar Suscripción — {selectedPlanForPayment?.name || 'Profesional Élite'}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Total a pagar: <strong className="text-emerald-400">{formatCurrency(reportAmount)} USD</strong> por 30 días
                 </p>
               </div>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 ✕
               </button>
@@ -836,7 +802,7 @@ export function Billing() {
             ) : (
               <div className="mt-4 space-y-5">
                 {/* Selector de Pasarela */}
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-slate-400">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 p-1 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400">
                   {[
                     { id: 'PAGO_MOVIL', label: 'Pago Móvil' },
                     { id: 'ZELLE', label: 'Zelle' },
@@ -847,11 +813,7 @@ export function Billing() {
                     <button
                       key={gw.id}
                       onClick={() => setPaymentGatewayTab(gw.id)}
-                      className={`py-1.5 rounded-lg text-center transition-all ${
-                        paymentGatewayTab === gw.id
-                          ? 'bg-slate-800 text-white shadow-sm font-extrabold'
-                          : 'hover:text-slate-200'
-                      }`}
+                      className={`py-1.5 rounded-lg text-center transition-all ${ paymentGatewayTab === gw.id ? 'bg-slate-800 text-slate-900 dark:text-white shadow-sm font-extrabold' : 'hover:text-slate-200' }`}
                     >
                       {gw.label}
                     </button>
@@ -861,7 +823,7 @@ export function Billing() {
                 {/* OPCIÓN 1: PAGO MÓVIL (VENEZUELA) */}
                 {paymentGatewayTab === 'PAGO_MOVIL' && (
                   <div className="space-y-4">
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 font-mono space-y-1">
+                    <div className="p-3.5 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-mono space-y-1">
                       <p className="text-emerald-400 font-bold uppercase tracking-wider text-[11px] mb-1 font-sans">
                         📱 Datos Oficiales de Pago Móvil (Tasa BCV del día)
                       </p>
@@ -873,24 +835,24 @@ export function Billing() {
 
                     <form onSubmit={handleReportPaymentSubmit} className="space-y-3 text-xs">
                       <div>
-                        <label className="block font-bold text-slate-300 mb-1">Número de Referencia Bancaria (Obligatorio)</label>
+                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Número de Referencia Bancaria (Obligatorio)</label>
                         <input
                           type="text"
                           required
                           value={reportReference}
                           onChange={(e) => setReportReference(e.target.value)}
                           placeholder="Ej: 00984182 o últimos 6 dígitos"
-                          className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none font-mono"
+                          className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none font-mono"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-300 mb-1">Enlace a Comprobante / Captura (Opcional)</label>
+                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Enlace a Comprobante / Captura (Opcional)</label>
                         <input
                           type="url"
                           value={reportProofUrl}
                           onChange={(e) => setReportProofUrl(e.target.value)}
                           placeholder="https://imgur.com/comprobante.jpg"
-                          className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none"
+                          className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none"
                         />
                       </div>
 
@@ -908,7 +870,7 @@ export function Billing() {
                 {/* OPCIÓN 2: ZELLE */}
                 {paymentGatewayTab === 'ZELLE' && (
                   <div className="space-y-4">
-                    <div className="p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 font-mono space-y-1">
+                    <div className="p-3.5 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 font-mono space-y-1">
                       <p className="text-purple-400 font-bold uppercase tracking-wider text-[11px] mb-1 font-sans">
                         💵 Datos Oficiales para Zelle
                       </p>
@@ -919,14 +881,14 @@ export function Billing() {
 
                     <form onSubmit={handleReportPaymentSubmit} className="space-y-3 text-xs">
                       <div>
-                        <label className="block font-bold text-slate-300 mb-1">Nombre del Titular de la Cuenta Zelle</label>
+                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nombre del Titular de la Cuenta Zelle</label>
                         <input
                           type="text"
                           required
                           value={reportReference}
                           onChange={(e) => setReportReference(e.target.value)}
                           placeholder="Ej: Juan Pérez / Ref 991823"
-                          className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white outline-none font-mono"
+                          className="w-full px-3 py-2 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none font-mono"
                         />
                       </div>
 
@@ -944,10 +906,10 @@ export function Billing() {
                 {/* OPCIÓN 3: BINANCE PAY (INSTANTÁNEO) */}
                 {paymentGatewayTab === 'BINANCE_PAY' && (
                   <div className="space-y-4 text-center">
-                    <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 space-y-2">
+                    <div className="p-4 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 space-y-2">
                       <p className="text-amber-400 font-black text-sm">🪙 Binance Pay Checkout (USDT)</p>
                       <p>Escanea el código QR o envía directamente a nuestro Binance Pay ID:</p>
-                      <p className="font-mono text-sm font-bold text-white bg-slate-900 py-1.5 px-3 rounded-lg border border-slate-800 inline-block">
+                      <p className="font-mono text-sm font-bold text-slate-900 dark:text-white bg-white dark:bg-[#111827] py-1.5 px-3 rounded-lg border border-slate-200/80 dark:border-slate-800 inline-block">
                         Pay ID: 391084192
                       </p>
                     </div>
@@ -965,7 +927,7 @@ export function Billing() {
                 {/* OPCIÓN 4: PAYPAL (INSTANTÁNEO) */}
                 {paymentGatewayTab === 'PAYPAL' && (
                   <div className="space-y-4 text-center">
-                    <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 space-y-2">
+                    <div className="p-4 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 space-y-2">
                       <p className="text-sky-400 font-black text-sm">🅿️ Pasarela Segura PayPal</p>
                       <p>Paga con tu saldo de PayPal o tarjeta asociada en checkout seguro internacional.</p>
                     </div>
@@ -983,7 +945,7 @@ export function Billing() {
                 {/* OPCIÓN 5: TARJETA NACIONAL / INTERNACIONAL */}
                 {paymentGatewayTab === 'TARJETA_NACIONAL' && (
                   <div className="space-y-4 text-center">
-                    <div className="p-4 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 space-y-2">
+                    <div className="p-4 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 space-y-2">
                       <p className="text-emerald-400 font-black text-sm">💳 Tarjetas de Débito y Crédito</p>
                       <p>Aceptamos tarjetas nacionales (Banesco, Bancamiga, Mercantil) e internacionales (Visa, Mastercard, Amex).</p>
                     </div>

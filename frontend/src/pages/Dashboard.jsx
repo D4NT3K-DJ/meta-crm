@@ -199,7 +199,7 @@ function KpiCard({
 }) {
   return (
     <div
-      className="relative overflow-hidden bg-slate-900/90 backdrop-blur-md border border-slate-800/90 rounded-2xl p-5 shadow-xl hover:border-slate-700/80 transition-all duration-300 group hover:-translate-y-0.5"
+      className="relative overflow-hidden bg-white dark:bg-[#111827] backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xl hover:border-slate-700/80 transition-all duration-300 group hover:-translate-y-0.5"
       style={{
         boxShadow: accentColor ? `0 10px 30px -10px ${hexToRgba(accentColor, 0.12)}` : undefined,
       }}
@@ -212,7 +212,7 @@ function KpiCard({
 
       {/* Cabecera de la Tarjeta */}
       <div className="flex items-center justify-between">
-        <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+        <span className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {title}
         </span>
         <div
@@ -230,7 +230,7 @@ function KpiCard({
       {/* Valor Numérico y Badges */}
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <div>
-          <span className="text-3xl lg:text-4xl font-black text-white tracking-tight">
+          <span className="text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             {value}
           </span>
           {badgeExtra && <div className="mt-1">{badgeExtra}</div>}
@@ -238,13 +238,7 @@ function KpiCard({
 
         {growthText && (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${
-              growthType === 'live'
-                ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80'
-                : growthType === 'positive'
-                ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80'
-                : 'bg-amber-950/80 text-amber-400 border border-amber-800/80'
-            }`}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold ${ growthType === 'live' ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80' : growthType === 'positive' ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80' : 'bg-amber-950/80 text-amber-400 border border-amber-800/80' }`}
           >
             {growthType === 'live' && (
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-0.5" />
@@ -255,8 +249,8 @@ function KpiCard({
       </div>
 
       {/* Pie con Subtítulo y Micro-Gráfico */}
-      <div className="mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between">
-        <p className="text-xs text-slate-400 font-medium truncate max-w-[140px]">
+      <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between">
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate max-w-[140px]">
           {subtitle}
         </p>
         {sparklineData && (
@@ -273,17 +267,17 @@ function KpiCard({
  */
 function PipelineFunnelSection({ stages, primaryColor, totalPipelineValue }) {
   return (
-    <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800/90 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+    <div className="bg-white dark:bg-[#111827] backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
       {/* Resplandor sutil con color de marca blanca */}
       <div
         className="absolute top-0 right-1/4 w-96 h-28 rounded-full blur-3xl pointer-events-none opacity-10"
         style={{ backgroundColor: primaryColor }}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-200/80 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-extrabold text-white tracking-tight">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">
               Embudo de Conversión Comercial (Pipeline Funnel)
             </h2>
             <span
@@ -297,14 +291,14 @@ function PipelineFunnelSection({ stages, primaryColor, totalPipelineValue }) {
               Marca Blanca
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Visualización secuencial del flujo de leads desde la captación Meta hasta el cierre.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Valor en Pipeline
             </span>
             <p className="text-sm font-black text-emerald-400">
@@ -334,14 +328,14 @@ function PipelineFunnelSection({ stages, primaryColor, totalPipelineValue }) {
           return (
             <div
               key={stage.id}
-              className="relative bg-slate-950/60 border border-slate-800/90 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:border-slate-700 group hover:-translate-y-1"
+              className="relative bg-slate-50 dark:bg-[#0F172A]/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300 hover:border-slate-700 group hover:-translate-y-1"
               style={{
                 borderTop: `3px solid ${stageAccent}`,
               }}
             >
               {/* Conector Flecha SVG hacia la siguiente etapa (sólo visible en desktop) */}
               {idx < stages.length - 1 && (
-                <div className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-slate-900 border border-slate-700/80 items-center justify-center text-slate-400 shadow-md">
+                <div className="hidden md:flex absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700/80 items-center justify-center text-slate-500 dark:text-slate-400 shadow-md">
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
                   </svg>
@@ -358,34 +352,34 @@ function PipelineFunnelSection({ stages, primaryColor, totalPipelineValue }) {
                     >
                       {idx + 1}
                     </span>
-                    <h3 className="text-sm font-bold text-white tracking-tight truncate">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">
                       {stage.name}
                     </h3>
                   </div>
-                  <span className="text-xs font-black text-slate-300">
+                  <span className="text-xs font-black text-slate-700 dark:text-slate-300">
                     {stage.percentage}%
                   </span>
                 </div>
 
-                <p className="text-[11px] text-slate-400 mt-2 line-clamp-2">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">
                   {stage.description}
                 </p>
 
                 {/* Métricas Principales de la Etapa */}
                 <div className="mt-4 flex items-baseline justify-between">
                   <div>
-                    <span className="text-2xl font-black text-white">
+                    <span className="text-2xl font-black text-slate-900 dark:text-white">
                       {stage.count}
                     </span>
                     <span className="text-xs text-slate-500 font-bold ml-1.5">leads</span>
                   </div>
-                  <span className="text-xs font-bold text-slate-300">
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     {formatCurrency(stage.dealValue)}
                   </span>
                 </div>
 
                 {/* Barra de Progreso Dinámica con Estilo de Marca Blanca */}
-                <div className="mt-3 w-full bg-slate-800/80 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-700/50">
+                <div className="mt-3 w-full bg-slate-50 dark:bg-[#1E293B]/90 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-700/50">
                   <div
                     className="h-1.5 rounded-full transition-all duration-700"
                     style={{
@@ -397,16 +391,12 @@ function PipelineFunnelSection({ stages, primaryColor, totalPipelineValue }) {
               </div>
 
               {/* Indicador de Caída / Conversión */}
-              <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px]">
+              <div className="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between text-[11px]">
                 <span className="text-slate-500 font-medium">
                   {isFinalStage ? 'Eficiencia' : 'Conversión a paso'}
                 </span>
                 <span
-                  className={`font-black px-2 py-0.5 rounded-full ${
-                    isFinalStage
-                      ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80'
-                      : 'bg-slate-800/80 text-slate-300 border border-slate-700/60'
-                  }`}
+                  className={`font-black px-2 py-0.5 rounded-full ${ isFinalStage ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80' : 'bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-700/60' }`}
                 >
                   {stage.dropRate || '100% Base'}
                 </span>
@@ -486,12 +476,12 @@ function PureSvgMessageVolumeChart({ hourlyData, primaryColor, timeRange, setTim
   }, [hourlyData]);
 
   return (
-    <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800/90 rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between">
+    <div className="bg-white dark:bg-[#111827] backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between">
       {/* Cabecera del Gráfico */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <h3 className="text-base font-extrabold text-white tracking-tight">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
               Volumen de Mensajería por Hora (En Vivo)
             </h3>
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-950/80 text-emerald-400 border border-emerald-800/80">
@@ -499,7 +489,7 @@ function PureSvgMessageVolumeChart({ hourlyData, primaryColor, timeRange, setTim
               Pico: {peakData.hour} ({peakData.total} msgs/h)
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Tráfico relacional procesado en tiempo real sin librerías externas para máxima velocidad.
           </p>
         </div>
@@ -519,14 +509,12 @@ function PureSvgMessageVolumeChart({ hourlyData, primaryColor, timeRange, setTim
           </div>
 
           {/* Rango de Tiempo Selector */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl p-0.5 flex text-[11px] font-bold text-slate-400">
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl p-0.5 flex text-[11px] font-bold text-slate-500 dark:text-slate-400">
             {['24h', 'Hoy', '7d'].map((r) => (
               <button
                 key={r}
                 onClick={() => setTimeRange(r)}
-                className={`px-2.5 py-1 rounded-lg transition-all ${
-                  timeRange === r ? 'bg-slate-800 text-white shadow-sm' : 'hover:text-slate-200'
-                }`}
+                className={`px-2.5 py-1 rounded-lg transition-all ${ timeRange === r ? 'bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'hover:text-slate-200' }`}
               >
                 {r === '24h' ? '24 Horas' : r === 'Hoy' ? 'Hoy' : '7 Días'}
               </button>
@@ -673,15 +661,15 @@ function PureSvgMessageVolumeChart({ hourlyData, primaryColor, timeRange, setTim
         {/* Tooltip Flotante de Rendimiento Élite */}
         {hoveredPoint && (
           <div
-            className="absolute -top-1 pointer-events-none transform -translate-x-1/2 bg-slate-950/95 border border-slate-700/80 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md text-xs z-20 flex flex-col gap-1 min-w-[130px]"
+            className="absolute -top-1 pointer-events-none transform -translate-x-1/2 bg-slate-950/95 border border-slate-200 dark:border-slate-700/80 rounded-xl px-3 py-2 shadow-2xl backdrop-blur-md text-xs z-20 flex flex-col gap-1 min-w-[130px]"
             style={{
               left: `${(hoveredPoint.x / svgWidth) * 100}%`,
             }}
           >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-1">
-              <span className="font-extrabold text-white">{hoveredPoint.hour} hrs</span>
-              <span className="text-[10px] text-slate-400 font-bold">
-                Total: <strong className="text-white">{hoveredPoint.total}</strong>
+            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-1">
+              <span className="font-extrabold text-slate-900 dark:text-white">{hoveredPoint.hour} hrs</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold">
+                Total: <strong className="text-slate-900 dark:text-white">{hoveredPoint.total}</strong>
               </span>
             </div>
             <div className="flex items-center justify-between text-emerald-400 font-bold text-[11px]">
@@ -710,47 +698,41 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
   }, [activities, activeTab]);
 
   return (
-    <div className="bg-slate-900/90 backdrop-blur-md border border-slate-800/90 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+    <div className="bg-white dark:bg-[#111827] backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
       {/* Cabecera del Widget con Filtro */}
-      <div className="p-5 border-b border-slate-800/80 bg-slate-950/40">
+      <div className="p-5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-950/40">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-extrabold text-white tracking-tight">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white tracking-tight">
               Actividad Reciente
             </h3>
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           </div>
-          <span className="text-[11px] font-black text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-full border border-slate-700/60">
+          <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-[#1E293B]/90 px-2 py-0.5 rounded-full border border-slate-700/60">
             Webhooks Meta
           </span>
         </div>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           Mensajes entrantes sincronizados automáticamente
         </p>
 
         {/* Mini Tabs para alternar entre canales */}
-        <div className="mt-3.5 flex items-center gap-1.5 p-1 bg-slate-950 border border-slate-800 rounded-xl text-xs font-bold text-slate-400">
+        <div className="mt-3.5 flex items-center gap-1.5 p-1 bg-white dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400">
           <button
             onClick={() => setActiveTab('ALL')}
-            className={`flex-1 py-1 rounded-lg transition-all text-center ${
-              activeTab === 'ALL' ? 'bg-slate-800 text-white shadow-sm' : 'hover:text-slate-200'
-            }`}
+            className={`flex-1 py-1 rounded-lg transition-all text-center ${ activeTab === 'ALL' ? 'bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'hover:text-slate-200' }`}
           >
             Todos
           </button>
           <button
             onClick={() => setActiveTab('WHATSAPP')}
-            className={`flex-1 py-1 rounded-lg transition-all text-center flex items-center justify-center gap-1 ${
-              activeTab === 'WHATSAPP' ? 'bg-emerald-950 text-emerald-400 shadow-sm border border-emerald-800/60' : 'hover:text-slate-200'
-            }`}
+            className={`flex-1 py-1 rounded-lg transition-all text-center flex items-center justify-center gap-1 ${ activeTab === 'WHATSAPP' ? 'bg-emerald-950 text-emerald-400 shadow-sm border border-emerald-800/60' : 'hover:text-slate-200' }`}
           >
             <span>💬</span> WA
           </button>
           <button
             onClick={() => setActiveTab('INSTAGRAM')}
-            className={`flex-1 py-1 rounded-lg transition-all text-center flex items-center justify-center gap-1 ${
-              activeTab === 'INSTAGRAM' ? 'bg-pink-950 text-pink-400 shadow-sm border border-pink-800/60' : 'hover:text-slate-200'
-            }`}
+            className={`flex-1 py-1 rounded-lg transition-all text-center flex items-center justify-center gap-1 ${ activeTab === 'INSTAGRAM' ? 'bg-pink-950 text-pink-400 shadow-sm border border-pink-800/60' : 'hover:text-slate-200' }`}
           >
             <span>📸</span> IG
           </button>
@@ -758,7 +740,7 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
       </div>
 
       {/* Lista de Mensajes y Leads Entrantes */}
-      <div className="divide-y divide-slate-800/60 overflow-y-auto max-h-[350px]">
+      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/60 overflow-y-auto max-h-[350px]">
         {filteredActivities.length === 0 ? (
           <div className="p-8 text-center text-slate-500 text-xs">
             No hay actividad reciente en este canal
@@ -775,16 +757,12 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
                 <div className="flex items-start justify-between gap-3">
                   {/* Avatar con Mini Badge del Canal Integrado */}
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-black text-sm">
+                    <div className="w-10 h-10 rounded-full bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-900 dark:text-white font-black text-sm">
                       {act.contactName.charAt(0)}
                     </div>
                     {/* Mini-badge identificador de canal */}
                     <span
-                      className={`absolute -bottom-1 -right-1 px-1 py-0.2 rounded-full text-[9px] font-black uppercase border shadow-sm ${
-                        isWA
-                          ? 'bg-emerald-600 text-white border-emerald-400'
-                          : 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-pink-400'
-                      }`}
+                      className={`absolute -bottom-1 -right-1 px-1 py-0.2 rounded-full text-[9px] font-black uppercase border shadow-sm ${ isWA ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-pink-400' }`}
                     >
                       {isWA ? 'WA' : 'IG'}
                     </span>
@@ -793,7 +771,7 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
                   {/* Contenido del Mensaje */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1">
-                      <p className="text-xs font-bold text-white truncate group-hover:text-sky-400 transition-colors">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-sky-400 transition-colors">
                         {act.contactName}
                       </p>
                       <span className="text-[10px] text-slate-500 font-semibold shrink-0">
@@ -801,12 +779,12 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-400 font-normal line-clamp-2 mt-1 leading-relaxed">
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-normal line-clamp-2 mt-1 leading-relaxed">
                       "{act.message}"
                     </p>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="inline-flex items-center text-[10px] font-black text-slate-300 bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/60">
+                      <span className="inline-flex items-center text-[10px] font-black text-slate-700 dark:text-slate-300 bg-white dark:bg-[#1E293B] px-2 py-0.5 rounded-md border border-slate-700/60">
                         🏷️ {act.intent}
                       </span>
                       <Link
@@ -826,10 +804,10 @@ function RealTimeActivityWidget({ activities, activeTab, setActiveTab }) {
       </div>
 
       {/* Pie del Widget */}
-      <div className="p-3 bg-slate-950/60 border-t border-slate-800/80 text-center">
+      <div className="p-3 bg-slate-50 dark:bg-[#0F172A]/80 border-t border-slate-200/80 dark:border-slate-800 text-center">
         <Link
           to="/conversations"
-          className="text-xs font-bold text-slate-400 hover:text-white transition-colors"
+          className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           Ver todas las conversaciones activas →
         </Link>
@@ -985,10 +963,10 @@ export function Dashboard() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-12">
       {/* 1. Header Ejecutivo con Identidad de Marca Blanca */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-5">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Dashboard Principal
             </h1>
             <span
@@ -1006,7 +984,7 @@ export function Dashboard() {
               Meta Webhooks Activos
             </span>
           </div>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
             Centro de mando unificado para monitorización de leads, canal de ventas y mensajería en vivo.
           </p>
         </div>
@@ -1016,7 +994,7 @@ export function Dashboard() {
           <button
             onClick={() => loadDashboard(false)}
             disabled={refreshing}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-white dark:bg-[#1E293B] hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-all disabled:opacity-50"
             title="Refrescar métricas"
           >
             <svg
@@ -1074,7 +1052,7 @@ export function Dashboard() {
           sparklineData={[20, 24, 22, 30, 28, 35, 32, 38]}
           sparklineColor="#10b981"
           badgeExtra={
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300">
               <span className="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">
                 WA: {analytics.waCount}
               </span>
