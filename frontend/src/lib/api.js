@@ -447,6 +447,27 @@ export const api = {
   deleteTask: (id) => request(`/tasks/${id}`, {
     method: 'DELETE',
   }),
+
+  // Onboarding Wizard & Quick Replies (/)
+  completeOnboarding: (data) => request('/organization/complete-onboarding', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  getQuickReplies: (params = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request(`/quick-replies${qs ? `?${qs}` : ''}`);
+  },
+  createQuickReply: (data) => request('/quick-replies', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  updateQuickReply: (id, data) => request(`/quick-replies/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+  deleteQuickReply: (id) => request(`/quick-replies/${id}`, {
+    method: 'DELETE',
+  }),
 };
 
 export { ApiError };

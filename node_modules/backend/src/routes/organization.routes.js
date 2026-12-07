@@ -111,6 +111,8 @@ router.get('/', async (req, res, next) => {
       primaryColor: org.primaryColor || '#2563EB',
       secondaryColor: org.secondaryColor || '#4F46E5',
       accentColor: org.accentColor || '#0EA5E9',
+      onboardingCompleted: Boolean(org.onboardingCompleted),
+      businessVertical: org.businessVertical || null,
     });
   } catch (e) {
     next(e);

@@ -12,6 +12,8 @@ export const DEFAULT_BRANDING = {
   primaryColor: '#2563EB',
   secondaryColor: '#4F46E5',
   accentColor: '#0EA5E9',
+  onboardingCompleted: true,
+  businessVertical: null,
 };
 
 export function OrganizationProvider({ children }) {

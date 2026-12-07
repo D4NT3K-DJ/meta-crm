@@ -50,7 +50,96 @@ export function ConversationDetail() {
     dueDate: '',
     description: '',
   });
+  const [quickReplies, setQuickReplies] = useState([]);
+  const [slashMenuOpen, setSlashMenuOpen] = useState(false);
+  const [slashQuery, setSlashQuery] = useState('');
+  const [slashActiveIdx, setSlashActiveIdx] = useState(0);
   const messagesEndRef = useRef(null);
+  const chatInputRef = useRef(null);
+
+  useEffect(() => {
+    api.getQuickReplies()
+      .then((res) => setQuickReplies(res?.data || []))
+      .catch(() => {});
+  }, []);
+
+  const filteredQuickReplies = quickReplies.filter((qr) => {
+    if (!slashQuery) return true;
+    const q = slashQuery.toLowerCase();
+    return (
+      qr.shortcut.toLowerCase().includes(q) ||
+      qr.title.toLowerCase().includes(q) ||
+      (qr.category || '').toLowerCase().includes(q)
+    );
+  });
+
+  const expandQuickReplyContent = (content) => {
+    const contactName =
+      conversation?.contact?.firstName ||
+      conversation?.contact?.name ||
+      conversation?.contact?.phone ||
+      'Cliente';
+    return String(content || '').replace(/\{\{\s*contact\.name\s*\}\}/gi, contactName);
+  };
+
+  const handleSelectQuickReply = (qr) => {
+    const expanded = expandQuickReplyContent(qr.content);
+    const updated = newMessage.replace(/(?:^|\s)\/[a-zA-Z0-9_-]*$/, (match) => {
+      const prefix = match.startsWith(' ') ? ' ' : '';
+      return `${prefix}${expanded}`;
+    });
+    setNewMessage(updated === newMessage ? expanded : updated);
+    setSlashMenuOpen(false);
+    setSlashQuery('');
+    setSlashActiveIdx(0);
+    setTimeout(() => chatInputRef.current?.focus(), 0);
+  };
+
+  const handleMessageInputChange = (e) => {
+    const val = e.target.value;
+    setNewMessage(val);
+    const match = val.match(/(?:^|\s)\/([a-zA-Z0-9_-]*)$/);
+    if (match) {
+      setSlashMenuOpen(true);
+      setSlashQuery(match[1].toLowerCase());
+      setSlashActiveIdx(0);
+    } else {
+      setSlashMenuOpen(false);
+      setSlashQuery('');
+    }
+  };
+
+  const handleMessageKeyDown = (e) => {
+    if (slashMenuOpen && filteredQuickReplies.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSlashActiveIdx((idx) => (idx + 1) % filteredQuickReplies.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSlashActiveIdx((idx) => (idx - 1 + filteredQuickReplies.length) % filteredQuickReplies.length);
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSelectQuickReply(filteredQuickReplies[slashActiveIdx] || filteredQuickReplies[0]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSlashMenuOpen(false);
+        return;
+      }
+    }
+
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (newMessage.trim() && !sending) {
+        handleSend(e);
+      }
+    }
+  };
 
   const openQuickTask = () => {
     const defaultDate = new Date(Date.now() + 2 * 60 * 60 * 1000);
@@ -436,21 +525,90 @@ export function ConversationDetail() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Caja de Entrada Táctil con Safe-Area */}
+        {/* Caja de Entrada Táctil con Safe-Area + Menú Slash (/) */}
         {conversation.status !== 'CLOSED' && (
           <form
             onSubmit={handleSend}
-            className="p-2.5 sm:p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#111827]/90 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-4"
+            className="relative p-2.5 sm:p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#111827]/90 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:pb-4"
           >
-            <div className="flex gap-2 items-center">
-              <input
-                type="text"
+            {/* Menú flotante de Respuestas Rápidas (/) */}
+            {slashMenuOpen && (
+              <div className="absolute left-2.5 right-2.5 sm:left-4 sm:right-4 bottom-full mb-2 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden z-40">
+                <div className="px-3.5 py-2 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-slate-700 dark:text-slate-200">
+                    ⚡ Respuestas Rápidas (/)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/settings')}
+                    className="text-sky-600 dark:text-sky-400 hover:underline font-semibold"
+                  >
+                    Gestionar atajos →
+                  </button>
+                </div>
+                <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  {filteredQuickReplies.length > 0 ? (
+                    filteredQuickReplies.map((qr, idx) => (
+                      <button
+                        key={qr.id}
+                        type="button"
+                        onClick={() => handleSelectQuickReply(qr)}
+                        className={`w-full text-left px-3.5 py-2.5 transition-colors flex items-start justify-between gap-3 ${
+                          idx === slashActiveIdx
+                            ? 'bg-sky-50 dark:bg-sky-950/40'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
+                              /{qr.shortcut}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                              {qr.title}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
+                            {expandQuickReplyContent(qr.content)}
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                          {qr.category}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                      No hay atajos que coincidan con "/{slashQuery}".
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="flex gap-2 items-end">
+              <textarea
+                ref={chatInputRef}
+                rows={1}
                 value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
-                placeholder="Escribe un mensaje..."
+                onChange={handleMessageInputChange}
+                onKeyDown={handleMessageKeyDown}
+                placeholder="Escribe un mensaje o / para respuestas rápidas..."
                 disabled={sending}
-                className="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none min-h-[44px]"
+                className="flex-1 px-3.5 py-2.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-500 focus:ring-2 focus:ring-sky-500 focus:border-transparent outline-none min-h-[44px] max-h-32 resize-y"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  setSlashQuery('');
+                  setSlashActiveIdx(0);
+                  setSlashMenuOpen((o) => !o);
+                }}
+                title="Atajos rápidos (/)"
+                className="px-3 py-2.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 rounded-xl text-sm font-bold transition-colors min-h-[44px] shrink-0"
+              >
+                ⚡
+              </button>
               <button
                 type="submit"
                 disabled={sending || !newMessage.trim()}

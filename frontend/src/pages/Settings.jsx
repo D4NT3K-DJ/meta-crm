@@ -21,6 +21,74 @@ export function Settings() {
   const [savingBranding, setSavingBranding] = useState(false);
   const [brandingSuccess, setBrandingSuccess] = useState(false);
 
+  // Quick Replies (/) state
+  const [quickReplies, setQuickReplies] = useState([]);
+  const [loadingQr, setLoadingQr] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
+  const [qrMsg, setQrMsg] = useState(null);
+  const [qrForm, setQrForm] = useState({
+    id: null,
+    shortcut: '',
+    title: '',
+    category: 'VENTAS',
+    content: '',
+  });
+
+  const loadQuickReplies = async () => {
+    setLoadingQr(true);
+    try {
+      const res = await api.getQuickReplies();
+      setQuickReplies(res?.data || []);
+    } catch {
+      setQuickReplies([]);
+    } finally {
+      setLoadingQr(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'quickReplies') {
+      loadQuickReplies();
+    }
+  }, [activeTab]);
+
+  const handleSaveQuickReply = async (e) => {
+    e.preventDefault();
+    setSavingQr(true);
+    setQrMsg(null);
+    try {
+      const payload = {
+        shortcut: qrForm.shortcut.replace(/^\/+/, '').replace(/\s+/g, '').toLowerCase(),
+        title: qrForm.title.trim(),
+        category: qrForm.category,
+        content: qrForm.content,
+      };
+      if (qrForm.id) {
+        await api.updateQuickReply(qrForm.id, payload);
+        setQrMsg({ type: 'success', text: 'Atajo actualizado correctamente.' });
+      } else {
+        await api.createQuickReply(payload);
+        setQrMsg({ type: 'success', text: 'Atajo creado correctamente.' });
+      }
+      setQrForm({ id: null, shortcut: '', title: '', category: 'VENTAS', content: '' });
+      await loadQuickReplies();
+    } catch (err) {
+      setQrMsg({ type: 'error', text: err.message || 'No se pudo guardar el atajo' });
+    } finally {
+      setSavingQr(false);
+    }
+  };
+
+  const handleDeleteQuickReply = async (id) => {
+    if (!window.confirm('¿Eliminar esta respuesta rápida?')) return;
+    try {
+      await api.deleteQuickReply(id);
+      await loadQuickReplies();
+    } catch (err) {
+      setQrMsg({ type: 'error', text: err.message || 'No se pudo eliminar el atajo' });
+    }
+  };
+
   // 2. Meta WhatsApp Integrations state
   const [integration, setIntegration] = useState({
     metaAppId: '',
@@ -648,6 +716,17 @@ export function Settings() {
             <span>📧</span> Correo Corporativo (SMTP)
           </button>
         )}
+
+        <button
+          onClick={() => setActiveTab('quickReplies')}
+          className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'quickReplies'
+              ? 'border-brand-primary text-slate-900 dark:text-white'
+              : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+          }`}
+        >
+          <span>⚡</span> Respuestas Rápidas (/)
+        </button>
       </div>
 
       {/* TAB 1: Marca Blanca e Identidad Visual */}
@@ -1941,6 +2020,177 @@ export function Settings() {
               </div>
             </form>
           )}
+        </div>
+      )}
+
+      {/* TAB: RESPUESTAS RÁPIDAS (/) */}
+      {activeTab === 'quickReplies' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              ⚡ Respuestas Rápidas con Comandos (/)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Crea atajos para que tu equipo responda en 1 segundo escribiendo <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">/comando</code> en el chat. Puedes usar <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">{'{{contact.name}}'}</code> para insertar el nombre del cliente.
+            </p>
+
+            <form onSubmit={handleSaveQuickReply} className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    Comando (sin espacios) *
+                  </label>
+                  <div className="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A] overflow-hidden">
+                    <span className="px-3 text-sm font-mono font-bold text-slate-400">/</span>
+                    <input
+                      type="text"
+                      required
+                      value={qrForm.shortcut}
+                      onChange={(e) => setQrForm({ ...qrForm, shortcut: e.target.value.replace(/\s+/g, '') })}
+                      placeholder="pagomovil"
+                      className="w-full py-2 pr-3 bg-transparent text-xs font-mono text-slate-900 dark:text-white outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    Título descriptivo *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={qrForm.title}
+                    onChange={(e) => setQrForm({ ...qrForm, title: e.target.value })}
+                    placeholder="Datos Pago Móvil BDV"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A] text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                    Categoría
+                  </label>
+                  <select
+                    value={qrForm.category}
+                    onChange={(e) => setQrForm({ ...qrForm, category: e.target.value })}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A] text-xs text-slate-900 dark:text-white outline-none"
+                  >
+                    <option value="PAGOS">💳 PAGOS</option>
+                    <option value="VENTAS">💼 VENTAS</option>
+                    <option value="SOPORTE">🛠️ SOPORTE</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Contenido del mensaje *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={qrForm.content}
+                  onChange={(e) => setQrForm({ ...qrForm, content: e.target.value })}
+                  placeholder="Hola {{contact.name}}, nuestros datos de Pago Móvil son..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0F172A] text-xs text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+
+              {qrMsg && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-bold border ${
+                    qrMsg.type === 'error'
+                      ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                      : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {qrMsg.text}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2">
+                {qrForm.id && (
+                  <button
+                    type="button"
+                    onClick={() => setQrForm({ id: null, shortcut: '', title: '', category: 'VENTAS', content: '' })}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                  >
+                    Cancelar edición
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={savingQr}
+                  style={{ backgroundColor: primaryColor }}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-90 disabled:opacity-50"
+                >
+                  {savingQr ? 'Guardando...' : qrForm.id ? 'Actualizar Atajo' : '+ Crear Atajo'}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4">
+              Atajos Configurados ({quickReplies.length})
+            </h3>
+            {loadingQr ? (
+              <p className="text-xs text-slate-500">Cargando respuestas rápidas...</p>
+            ) : quickReplies.length === 0 ? (
+              <p className="text-xs text-slate-500">No hay respuestas rápidas configuradas todavía.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {quickReplies.map((qr) => (
+                  <div
+                    key={qr.id}
+                    className="p-4 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                          /{qr.shortcut}
+                        </span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                          {qr.title}
+                        </span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          {qr.category}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 whitespace-pre-wrap">
+                        {qr.content}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setQrForm({
+                            id: qr.id,
+                            shortcut: qr.shortcut,
+                            title: qr.title,
+                            category: qr.category || 'VENTAS',
+                            content: qr.content,
+                          })
+                        }
+                        className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
+                      >
+                        ✏️ Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteQuickReply(qr.id)}
+                        className="px-2.5 py-1.5 text-xs rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                      >
+                        🗑️
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

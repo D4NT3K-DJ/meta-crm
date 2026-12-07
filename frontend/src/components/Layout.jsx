@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { AICompanion } from './AICompanion';
 import { InstallPWABanner } from './InstallPWABanner';
+import { OnboardingWizard } from './OnboardingWizard';
 import { api } from '../lib/api';
 
 export function Layout({ children }) {
@@ -370,6 +371,9 @@ export function Layout({ children }) {
       <div className={`no-print ${isChatDetail ? 'hidden md:block' : ''}`}>
         <AICompanion />
       </div>
+
+      {/* Asistente de Bienvenida (3 pasos) */}
+      <OnboardingWizard />
     </div>
   );
 }

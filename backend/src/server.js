@@ -37,6 +37,7 @@ import {
   quotesRouter,
 } from './routes/quotes-email.routes.js';
 import tasksRoutes from './routes/tasks.routes.js';
+import { onboardingRouter, quickRepliesRouter } from './routes/onboarding-replies.routes.js';
 import { authMiddleware } from './middleware/auth.middleware.js';
 import { requireActiveSubscription } from './middleware/subscription.middleware.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
@@ -191,9 +192,11 @@ app.use('/api/contacts/:contactId/emails', authMiddleware, requireActiveSubscrip
 app.use('/api/emails', authMiddleware, requireActiveSubscription, emailsRouter);
 app.use('/api/quotes', authMiddleware, requireActiveSubscription, quotesRouter);
 app.use('/api/tasks', authMiddleware, requireActiveSubscription, tasksRoutes);
+app.use('/api/quick-replies', authMiddleware, requireActiveSubscription, quickRepliesRouter);
 
 // Organization, Settings & Assistant routes
 app.use('/api/organization/payments', paymentRoutes);
+app.use('/api/organization', authMiddleware, onboardingRouter);
 app.use('/api/organization', organizationRoutes);
 app.use('/api/settings/webhooks', webhookSettingsRoutes);
 app.use('/api/settings/email', emailSettingsRouter);
