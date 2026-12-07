@@ -89,6 +89,23 @@ export function Settings() {
   const [testResult, setTestResult] = useState(null);
   const [copiedField, setCopiedField] = useState('');
 
+  // 6. Corporate Email (SMTP) state
+  const [emailConfig, setEmailConfig] = useState({
+    smtpHost: '',
+    smtpPort: 587,
+    smtpSecure: false,
+    smtpUser: '',
+    hasPassword: false,
+    fromName: '',
+    fromEmail: '',
+    isActive: true,
+  });
+  const [smtpPass, setSmtpPass] = useState('');
+  const [loadingEmailCfg, setLoadingEmailCfg] = useState(false);
+  const [savingEmailCfg, setSavingEmailCfg] = useState(false);
+  const [testingEmailCfg, setTestingEmailCfg] = useState(false);
+  const [emailCfgMsg, setEmailCfgMsg] = useState(null);
+
   useEffect(() => {
     if (organization) {
       setName(organization.name || 'Meta CRM Pro');
@@ -114,7 +131,81 @@ export function Settings() {
     if (activeTab === 'webhooks' && isAdmin) {
       loadWebhookSettings();
     }
+    if (activeTab === 'email' && isAdmin) {
+      loadEmailSettings();
+    }
   }, [activeTab, isAdmin]);
+
+  const loadEmailSettings = async () => {
+    setLoadingEmailCfg(true);
+    try {
+      const cfg = await api.getEmailSettings();
+      setEmailConfig({
+        smtpHost: cfg.smtpHost || '',
+        smtpPort: cfg.smtpPort ?? 587,
+        smtpSecure: Boolean(cfg.smtpSecure),
+        smtpUser: cfg.smtpUser || '',
+        hasPassword: Boolean(cfg.hasPassword),
+        fromName: cfg.fromName || '',
+        fromEmail: cfg.fromEmail || '',
+        isActive: cfg.isActive ?? true,
+      });
+    } catch (err) {
+      console.error('Error loading SMTP settings:', err);
+    } finally {
+      setLoadingEmailCfg(false);
+    }
+  };
+
+  const applySmtpPreset = (preset) => {
+    if (preset === 'gmail') {
+      setEmailConfig((p) => ({ ...p, smtpHost: 'smtp.gmail.com', smtpPort: 465, smtpSecure: true }));
+    } else if (preset === 'outlook') {
+      setEmailConfig((p) => ({ ...p, smtpHost: 'smtp.office365.com', smtpPort: 587, smtpSecure: false }));
+    } else if (preset === 'cpanel') {
+      setEmailConfig((p) => ({ ...p, smtpHost: 'mail.tudominio.com', smtpPort: 465, smtpSecure: true }));
+    }
+  };
+
+  const handleSaveEmailSettings = async (e) => {
+    e.preventDefault();
+    setSavingEmailCfg(true);
+    setEmailCfgMsg(null);
+    try {
+      const payload = {
+        smtpHost: emailConfig.smtpHost,
+        smtpPort: Number(emailConfig.smtpPort) || 587,
+        smtpSecure: Boolean(emailConfig.smtpSecure),
+        smtpUser: emailConfig.smtpUser,
+        fromName: emailConfig.fromName,
+        fromEmail: emailConfig.fromEmail,
+        isActive: emailConfig.isActive,
+      };
+      if (smtpPass.trim()) payload.smtpPass = smtpPass.trim();
+
+      const res = await api.saveEmailSettings(payload);
+      setEmailConfig((p) => ({ ...p, hasPassword: Boolean(res.hasPassword) }));
+      setSmtpPass('');
+      setEmailCfgMsg({ type: 'success', text: '✓ Configuración SMTP guardada y cifrada con AES-256-GCM.' });
+    } catch (err) {
+      setEmailCfgMsg({ type: 'error', text: err.message || 'Error al guardar configuración SMTP.' });
+    } finally {
+      setSavingEmailCfg(false);
+    }
+  };
+
+  const handleTestEmailSettings = async () => {
+    setTestingEmailCfg(true);
+    setEmailCfgMsg(null);
+    try {
+      const res = await api.testEmailSettings();
+      setEmailCfgMsg({ type: 'success', text: `✅ ${res.message || 'Correo de prueba enviado exitosamente.'}` });
+    } catch (err) {
+      setEmailCfgMsg({ type: 'error', text: err.message || 'Falló la prueba SMTP.' });
+    } finally {
+      setTestingEmailCfg(false);
+    }
+  };
 
   const loadWebhookSettings = async () => {
     setLoadingWebhooks(true);
@@ -535,9 +626,26 @@ export function Settings() {
         {isAdmin && (
           <button
             onClick={() => setActiveTab('webhooks')}
-            className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${ activeTab === 'webhooks' ? 'border-sky-500 text-white' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-200' }`}
+            className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'webhooks'
+                ? 'border-brand-primary text-slate-900 dark:text-white'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
           >
             <span>⚡</span> Integraciones y Webhooks (n8n)
+          </button>
+        )}
+
+        {isAdmin && (
+          <button
+            onClick={() => setActiveTab('email')}
+            className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'email'
+                ? 'border-brand-primary text-slate-900 dark:text-white'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            }`}
+          >
+            <span>📧</span> Correo Corporativo (SMTP)
           </button>
         )}
       </div>
@@ -1634,6 +1742,204 @@ export function Settings() {
                 </div>
               </form>
             </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 6: Correo Corporativo (SMTP) */}
+      {activeTab === 'email' && isAdmin && (
+        <div className="bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 lg:p-8 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <span>📧</span> Correo Corporativo (SMTP)
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Conecta tu cuenta corporativa para enviar correos y adjuntar cotizaciones PDF directamente desde el CRM.
+              </p>
+            </div>
+            <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-800 self-start">
+              AES-256-GCM
+            </span>
+          </div>
+
+          {/* Presets rápidos de 1 clic */}
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+              Presets Rápidos de Un Clic
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => applySmtpPreset('gmail')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition"
+              >
+                Gmail / Google Workspace (465 SSL)
+              </button>
+              <button
+                type="button"
+                onClick={() => applySmtpPreset('outlook')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition"
+              >
+                Outlook / Office 365 (587 STARTTLS)
+              </button>
+              <button
+                type="button"
+                onClick={() => applySmtpPreset('cpanel')}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition"
+              >
+                Servidor Propio (cPanel 465 SSL)
+              </button>
+            </div>
+          </div>
+
+          {loadingEmailCfg ? (
+            <div className="py-8 text-center text-xs text-slate-400">Cargando configuración SMTP...</div>
+          ) : (
+            <form onSubmit={handleSaveEmailSettings} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Servidor SMTP (Host) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={emailConfig.smtpHost}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, smtpHost: e.target.value })}
+                    placeholder="smtp.gmail.com"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Puerto *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={emailConfig.smtpPort}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, smtpPort: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Usuario SMTP *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={emailConfig.smtpUser}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, smtpUser: e.target.value })}
+                    placeholder="ventas@tuempresa.com"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      Contraseña / App Password
+                    </label>
+                    {emailConfig.hasPassword && (
+                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        ✓ Cifrado AES-256
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    value={smtpPass}
+                    onChange={(e) => setSmtpPass(e.target.value)}
+                    placeholder={emailConfig.hasPassword ? '•••••••••••• (sin cambios)' : 'Contraseña SMTP o App Password'}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Nombre Remitente
+                  </label>
+                  <input
+                    type="text"
+                    value={emailConfig.fromName}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, fromName: e.target.value })}
+                    placeholder="Equipo Comercial"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
+                    Correo Remitente (From) *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={emailConfig.fromEmail}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, fromEmail: e.target.value })}
+                    placeholder="ventas@tuempresa.com"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6">
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailConfig.smtpSecure}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, smtpSecure: e.target.checked })}
+                    className="w-4 h-4 rounded"
+                  />
+                  <span>Usar SSL/TLS directo (Puerto 465)</span>
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={emailConfig.isActive}
+                    onChange={(e) => setEmailConfig({ ...emailConfig, isActive: e.target.checked })}
+                    className="w-4 h-4 rounded"
+                  />
+                  <span>Servicio SMTP Activo</span>
+                </label>
+              </div>
+
+              {emailCfgMsg && (
+                <div
+                  className={`p-3 rounded-xl text-xs font-bold border ${
+                    emailCfgMsg.type === 'error'
+                      ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                      : 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {emailCfgMsg.text}
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={handleTestEmailSettings}
+                  disabled={testingEmailCfg || !emailConfig.smtpHost}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 disabled:opacity-50"
+                >
+                  {testingEmailCfg ? 'Enviando prueba...' : '⚡ Enviar correo de prueba'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEmailCfg}
+                  style={{ backgroundColor: primaryColor }}
+                  className="flex-1 py-2.5 px-5 text-white font-bold text-xs rounded-xl shadow-md hover:opacity-95 disabled:opacity-50"
+                >
+                  {savingEmailCfg ? 'Guardando...' : 'Guardar Configuración SMTP'}
+                </button>
+              </div>
+            </form>
           )}
         </div>
       )}

@@ -30,6 +30,13 @@ import { publicFormsRouter, privateFormsRouter } from './routes/forms.routes.js'
 import metaComplianceRoutes from './routes/meta-compliance.routes.js';
 import webhooksN8nRoutes from './routes/webhooks-n8n.routes.js';
 import webhookSettingsRoutes from './routes/webhook-settings.routes.js';
+import {
+  emailSettingsRouter,
+  emailsRouter,
+  contactEmailsRouter,
+  quotesRouter,
+} from './routes/quotes-email.routes.js';
+import { authMiddleware } from './middleware/auth.middleware.js';
 import { requireActiveSubscription } from './middleware/subscription.middleware.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
 import { prisma } from './lib/prisma.js';
@@ -177,10 +184,17 @@ app.use('/api/campaigns', requireActiveSubscription, campaignsRoutes);
 app.use('/api/analytics', requireActiveSubscription, analyticsRoutes);
 app.use('/api/forms', requireActiveSubscription, privateFormsRouter);
 
+// Correos corporativos (SMTP) y Cotizaciones. authMiddleware va primero para que
+// requireActiveSubscription evalúe la suscripción de la organización del usuario.
+app.use('/api/contacts/:contactId/emails', authMiddleware, requireActiveSubscription, contactEmailsRouter);
+app.use('/api/emails', authMiddleware, requireActiveSubscription, emailsRouter);
+app.use('/api/quotes', authMiddleware, requireActiveSubscription, quotesRouter);
+
 // Organization, Settings & Assistant routes
 app.use('/api/organization/payments', paymentRoutes);
 app.use('/api/organization', organizationRoutes);
 app.use('/api/settings/webhooks', webhookSettingsRoutes);
+app.use('/api/settings/email', emailSettingsRouter);
 app.use('/api/assistant', assistantRoutes);
 
 // Meta API routes (existing)

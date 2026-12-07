@@ -384,6 +384,47 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data),
   }),
+
+  // Corporate Email (SMTP) & PDF Quotes
+  getEmailSettings: () => request('/settings/email'),
+  saveEmailSettings: (data) => request('/settings/email', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  }),
+  testEmailSettings: () => request('/settings/email/test', {
+    method: 'POST',
+  }),
+  sendCrmEmail: (data) => request('/emails/send', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  getContactEmails: (contactId) => request(`/contacts/${contactId}/emails`),
+
+  getQuotes: () => request('/quotes'),
+  createQuote: (data) => request('/quotes', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+  updateQuoteStatus: (id, status) => request(`/quotes/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  }),
+  downloadQuotePdf: async (id, filename = 'cotizacion.pdf') => {
+    const token = localStorage.getItem('auth_token');
+    const res = await fetch(`${API_BASE}/quotes/${id}/pdf`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('No se pudo descargar el PDF');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
 };
 
 export { ApiError };

@@ -36,7 +36,47 @@ export function ConversationDetail() {
   const [newMessage, setNewMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [contactEmails, setContactEmails] = useState([]);
   const messagesEndRef = useRef(null);
+
+  const openQuickEmail = async () => {
+    setEmailSubject(`Seguimiento — ${conversation?.contact?.firstName || 'Cliente'}`);
+    setEmailBody('');
+    setShowEmailModal(true);
+    if (conversation?.contactId) {
+      try {
+        const logs = await api.getContactEmails(conversation.contactId);
+        setContactEmails(Array.isArray(logs) ? logs : []);
+      } catch {
+        setContactEmails([]);
+      }
+    }
+  };
+
+  const handleSendQuickEmail = async (e) => {
+    e.preventDefault();
+    if (!conversation?.contactId || sendingEmail) return;
+    setSendingEmail(true);
+    try {
+      await api.sendCrmEmail({
+        contactId: conversation.contactId,
+        subject: emailSubject,
+        message: emailBody,
+      });
+      const logs = await api.getContactEmails(conversation.contactId).catch(() => []);
+      setContactEmails(Array.isArray(logs) ? logs : []);
+      setEmailBody('');
+      alert('Correo enviado exitosamente.');
+    } catch (err) {
+      alert(err.message || 'Error enviando correo SMTP');
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const loadInbox = useCallback(async () => {
     try {
@@ -268,6 +308,24 @@ export function ConversationDetail() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={openQuickEmail}
+              className="px-2.5 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors min-h-[36px]"
+              title="Enviar correo corporativo"
+            >
+              <span className="sm:hidden">✉️</span>
+              <span className="hidden sm:inline">✉️ Enviar Email</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(`/quotes?contactId=${conversation.contactId}`)}
+              className="px-2.5 py-1.5 text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white rounded-xl transition-colors min-h-[36px]"
+              title="Crear nueva cotización PDF"
+            >
+              <span className="sm:hidden">📄</span>
+              <span className="hidden sm:inline">📄 Nueva Cotización</span>
+            </button>
             {conversation.status !== 'CLOSED' && (
               <button
                 onClick={handleClose}
@@ -349,6 +407,102 @@ export function ConversationDetail() {
           </form>
         )}
       </div>
+
+      {/* Modal Rápido de Correo Corporativo desde el Chat */}
+      {showEmailModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                ✉️ Enviar Email a {conversation.contact?.firstName}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowEmailModal(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            {!conversation.contact?.email ? (
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl text-xs text-amber-700 dark:text-amber-300">
+                ⚠️ Este contacto no tiene un correo electrónico registrado en su ficha.
+              </div>
+            ) : (
+              <form onSubmit={handleSendQuickEmail} className="space-y-3">
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  Destinatario: <strong className="text-slate-900 dark:text-white">{conversation.contact.email}</strong>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                  placeholder="Asunto del correo"
+                  className="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                />
+                <textarea
+                  rows={4}
+                  required
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  placeholder="Escribe el mensaje corporativo..."
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white outline-none"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowEmailModal(false)}
+                    className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                  >
+                    Cerrar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={sendingEmail}
+                    className="px-5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white disabled:opacity-50"
+                  >
+                    {sendingEmail ? 'Enviando...' : 'Enviar Correo'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {contactEmails.length > 0 && (
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Historial reciente ({contactEmails.length})
+                </div>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  {contactEmails.map((em) => (
+                    <div
+                      key={em.id}
+                      className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200/70 dark:border-slate-800 text-xs flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 dark:text-white truncate">{em.subject}</div>
+                        <div className="text-[10px] text-slate-500">
+                          {new Date(em.sentAt).toLocaleString('es-VE')} • {em.user?.name || 'Sistema'}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          em.status === 'SENT'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                            : 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+                        }`}
+                      >
+                        {em.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

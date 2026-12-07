@@ -40,6 +40,9 @@ model Organization {
   auditLogs          AuditLog[]
   leadForms          LeadForm[]
   webhookIntegration WebhookIntegration?
+  emailConfig        EmailConfig?
+  emailLogs          EmailLog[]
+  quotes             Quote[]
 
   @@index([waPhoneNumberId])
   @@map("organizations")
@@ -109,6 +112,8 @@ model User {
   activities            Activity[]      @relation("ActivityUser")
   pipelines             Pipeline[]      @relation("PipelineOwner")
   auditLogs             AuditLog[]
+  sentEmails            EmailLog[]
+  createdQuotes         Quote[]
 
   @@index([organizationId])
   @@map("users")
@@ -147,6 +152,8 @@ model Contact {
   campaignRecipients CampaignRecipient[]
   auditLogs          AuditLog[]
   formSubmissions    FormSubmission[]
+  emailLogs          EmailLog[]
+  quotes             Quote[]
 
   @@index([organizationId])
   @@index([email])
@@ -562,5 +569,76 @@ model WebhookIntegration {
 
   @@index([n8nApiTokenHash])
   @@map("webhook_integrations")
+}
+
+model EmailConfig {
+  id             String       @id @default(uuid())
+  organizationId String       @unique
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  smtpHost       String
+  smtpPort       Int          @default(587)
+  smtpSecure     Boolean      @default(false)
+  smtpUser       String
+  smtpPassCipher String?      @db.Text // AES-256-GCM
+  fromName       String?
+  fromEmail      String
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@map("email_configs")
+}
+
+model EmailLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId      String?
+  contact        Contact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  toEmail        String
+  subject        String
+  bodyHtml       String       @db.Text
+  attachmentUrl  String?
+  status         String       @default("SENT") // SENT, FAILED
+  errorMessage   String?
+  sentAt         DateTime     @default(now())
+
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([userId])
+  @@index([sentAt])
+  @@map("email_logs")
+}
+
+model Quote {
+  id              String       @id @default(cuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contactId       String
+  contact         Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdById     String?
+  createdBy       User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  quoteNumber     String
+  title           String
+  items           Json         // [{ description, quantity, unitPrice, total }]
+  subtotal        Float        @default(0)
+  taxRate         Float        @default(16)
+  taxAmount       Float        @default(0)
+  totalUsd        Float        @default(0)
+  exchangeRateBcv Float?
+  totalVes        Float?
+  notes           String?      @db.Text
+  status          String       @default("DRAFT") // DRAFT, SENT, ACCEPTED, REJECTED
+  validUntil      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([organizationId, quoteNumber])
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([status])
+  @@map("quotes")
 }
 

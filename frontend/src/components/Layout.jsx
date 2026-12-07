@@ -30,6 +30,7 @@ export function Layout({ children }) {
     { path: '/conversations', label: 'Conversaciones', icon: '💬' },
     { path: '/campaigns', label: 'Campañas Masivas', icon: '📣' },
     { path: '/forms', label: 'Formularios Web', icon: '📝' },
+    { path: '/quotes', label: 'Cotizaciones PDF', icon: '📄' },
     { path: '/pipeline', label: 'Pipeline', icon: '📈' },
     { path: '/activities', label: 'Actividades', icon: '📅' },
     { path: '/tags', label: 'Etiquetas', icon: '🏷️' },
@@ -52,7 +53,7 @@ export function Layout({ children }) {
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 flex transition-colors duration-200">
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200/80 dark:border-slate-800 transform transition-all duration-300 lg:translate-x-0 pt-safe pb-safe shadow-sm lg:shadow-none ${
+        className={`no-print fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0F172A] border-r border-slate-200/80 dark:border-slate-800 transform transition-all duration-300 lg:translate-x-0 pt-safe pb-safe shadow-sm lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -176,7 +177,7 @@ export function Layout({ children }) {
       {/* Main content */}
       <main className="flex-1 lg:ml-64 min-h-[100dvh] flex flex-col min-w-0">
         {/* Top Navbar with iOS Safe Area Top */}
-        <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 pt-safe transition-colors duration-200">
+        <header className="no-print sticky top-0 z-30 bg-white/90 dark:bg-[#0F172A]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 pt-safe transition-colors duration-200">
           <div className="flex items-center justify-between h-14 sm:h-16 px-3 sm:px-4 lg:px-8">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
@@ -230,7 +231,7 @@ export function Layout({ children }) {
       </main>
 
       {/* Copiloto de Soporte con IA (en chats móviles se oculta para no cubrir el botón Enviar) */}
-      <div className={isChatDetail ? 'hidden md:block' : ''}>
+      <div className={`no-print ${isChatDetail ? 'hidden md:block' : ''}`}>
         <AICompanion />
       </div>
     </div>

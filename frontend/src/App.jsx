@@ -16,6 +16,7 @@ import { Billing } from './pages/Billing';
 import { Campaigns } from './pages/Campaigns';
 import { Analytics } from './pages/Analytics';
 import { FormsBuilder } from './pages/FormsBuilder';
+import { Quotes } from './pages/Quotes';
 import { PublicLeadForm } from './pages/PublicLeadForm';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { TermsOfService } from './pages/TermsOfService';
@@ -66,6 +67,7 @@ function AppRoutes() {
         <Route path="/conversations/:id" element={<ConversationDetail />} />
         <Route path="/campaigns" element={<Campaigns />} />
         <Route path="/forms" element={<FormsBuilder />} />
+        <Route path="/quotes" element={<Quotes />} />
         <Route path="/pipeline" element={<Pipeline />} />
         <Route path="/activities" element={<Activities />} />
         <Route path="/tags" element={<Tags />} />
